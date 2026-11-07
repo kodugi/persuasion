@@ -7,6 +7,11 @@ using UnityEngine.ResourceManagement.AsyncOperations;
 
 namespace Investigation
 {
+    public interface IInteractionObjectLookup
+    {
+        InteractionObj FindInteractionObject(string target);
+    }
+
 public class InteractionObj : Utility
     {
         public string obj_name;
@@ -24,36 +29,32 @@ public class InteractionObj : Utility
                 _state = value;
             }
         }
-        protected SaveManager saveManager;
-        protected GameManager gameManager;
-        protected InteractionCTRL interactionManager;
+        protected ProgressManager progressManager;
+        protected InvestigationActionExecutor actionExecutor;
+        protected IInteractionObjectLookup interactionObjectLookup;
+        protected PlayerCTRL playerController;
         public bool manuallyTouchable = true;
         public List<string> images = null;
         public bool singleImage;
-        protected AudioSource audioSource=null;
         List<AsyncOperationHandle<Sprite>> handles = new List<AsyncOperationHandle<Sprite>>();
 
-        void Start()
+        private bool initialized;
+        public void Initialize(ProgressManager progress, InvestigationActionExecutor executor,
+            IInteractionObjectLookup interactionObjects, PlayerCTRL player)
         {
+            if (initialized) return;
+            initialized = true;
             obj_name = gameObject.name;
-            saveManager = GameObject.FindFirstObjectByType<SaveManager>();
-            interactionManager = FindFirstObjectByType<InteractionCTRL>();
-            gameManager = FindFirstObjectByType<GameManager>();
-            if(gameObject.TryGetComponent<AudioSource>(out var audio_s)){
-                audioSource = audio_s;
-            }
-            StartCoroutine(InitializeAfterProgressLoads());
-        }
-        private IEnumerator InitializeAfterProgressLoads()
-        {
-            yield return new WaitUntil(() => gameManager != null && gameManager.IsProgressLoaded);
-
+            interactionObjectLookup = interactionObjects;
+            progressManager = progress;
+            actionExecutor = executor;
+            playerController = player;
             CheckState();
             Starter();
         }
         virtual public string StartInteraction()
         {
-            if (saveManager != null)
+            if (progressManager != null)
             {
                 CheckState();
             }
@@ -72,7 +73,7 @@ public class InteractionObj : Utility
             }*/
             string check_name = obj_name;
             int original_state = state;
-            if (gameManager != null && gameManager.TryGetProgress(check_name + "state", out object result))
+            if (progressManager != null && progressManager.TryGet(check_name + "state", out object result))
             {
                 state = Convert.ToInt32(result);
                 //dbg+="yes, "+state;
@@ -94,11 +95,24 @@ public class InteractionObj : Utility
         }
         virtual public void variation(List<string> parameters=null)
         {
-            if (gameManager != null)
-            {
-                gameManager.AddProgress(obj_name + "state", state);
-            }
+            actionExecutor?.SetProgress(obj_name + "state", state);
         }
+        public void SetState(int value)
+        {
+            state = value;
+            actionExecutor?.SetProgress(obj_name + "state", state);
+        }
+        public void SetSpriteVisible(bool visible)
+        {
+            SpriteRenderer renderer = GetComponent<SpriteRenderer>();
+            if (renderer != null) renderer.enabled = visible;
+        }
+        public void SetSortingOrder(int order)
+        {
+            SpriteRenderer renderer = GetComponent<SpriteRenderer>();
+            if (renderer != null) renderer.sortingOrder = order;
+        }
+        public void RemoveFromScene() => Destroy(gameObject);
         virtual public void InventoryItemDraggedOn(string itemName)
         {
             //print("hey!"+itemName);
@@ -138,7 +152,7 @@ public class InteractionObj : Utility
         }
         virtual protected void SaveCurrPos()
         {
-            interactionManager.SaveObjPos(obj_name, gameObject.transform.position);
+            actionExecutor?.SavePosition(obj_name, gameObject.transform.position);
         }
     }
 }

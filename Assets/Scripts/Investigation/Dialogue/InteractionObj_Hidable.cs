@@ -6,7 +6,6 @@ namespace Investigation
 public class InteractionObj_Hidable: InteractionObj
     {
         string naturalName;
-        InteractionCTRL interactCTRL;
         bool _isHidingMode =true;
         bool original_mt;
         protected bool isHidingMode
@@ -34,7 +33,7 @@ public class InteractionObj_Hidable: InteractionObj
         }
         override public string StartInteraction()
         {
-            if (saveManager != null)
+            if (progressManager != null)
             {
                 CheckState();
             }

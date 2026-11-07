@@ -1,7 +1,5 @@
 using UnityEngine;
 using System.Collections.Generic;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 
 namespace Investigation
 {
@@ -24,15 +22,8 @@ public class InteractionObj_Map1_Starting_Trigger: InteractionObj
                 state = 1;
                 base.variation();
                 CheckState();
-                interactionManager.Effects(
-                    new JObject
-                    {
-                        ["type"]="variation",
-                        ["target"]="Map1/Player",
-                        ["parameters"]=new JArray{8}
-                    }
-                );
-                interactionManager.ForceInteraction("Map1/Player");
+                actionExecutor.SetVariation("Map1/Player", new List<string> { "8" });
+                actionExecutor.ForceInteraction("Map1/Player");
             }
         }
     }

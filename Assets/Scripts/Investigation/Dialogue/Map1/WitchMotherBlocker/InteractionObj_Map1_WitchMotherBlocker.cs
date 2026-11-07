@@ -5,12 +5,6 @@ namespace Investigation
 {
 public class InteractionObj_Map1_WitchMotherBlocker: InteractionObj
     {
-        private InteractionCTRL interactManager;
-        override protected void Starter()
-        {
-            
-            interactManager = GameObject.FindFirstObjectByType<InteractionCTRL>();
-        }
         override public void CheckState()
         {
             base.CheckState();
@@ -25,7 +19,7 @@ public class InteractionObj_Map1_WitchMotherBlocker: InteractionObj
         private void OnTriggerEnter2D(Collider2D collision)
         {
             if (collision.gameObject.CompareTag("Player") && state == 0) {
-                interactManager.ForceInteraction(obj_name);
+                actionExecutor.ForceInteraction(obj_name);
             }
         }
     }

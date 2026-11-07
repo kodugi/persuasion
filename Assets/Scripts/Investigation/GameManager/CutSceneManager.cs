@@ -1,7 +1,4 @@
 using UnityEngine;
-using UnityEngine.UI;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -11,11 +8,30 @@ using Unity.Cinemachine;
 
 namespace Investigation
 {
-    public partial class GameManager : Utility
+    public class CutSceneManager : Utility
     {
-        [SerializeField] GameObject screenHider;
-        [SerializeField] GameObject screenReddener;
-        [SerializeField] GameObject peopleStaringPrefab;
+        private GameObject screenHider;
+        private GameObject screenReddener;
+        private GameObject peopleStaringPrefab;
+        private GameObject timerObj;
+        private ProgressManager progressManager;
+        private InvestigationActionExecutor actions;
+        private InteractionCTRL interactions;
+        private CinemachineImpulseSource impulseSource;
+
+        public void Configure(GameObject hider, GameObject reddener, GameObject peoplePrefab, GameObject timer,
+            ProgressManager progress, InvestigationActionExecutor executor,
+            InteractionCTRL interactionCTRL, CinemachineImpulseSource impulse)
+        {
+            screenHider = hider;
+            screenReddener = reddener;
+            peopleStaringPrefab = peoplePrefab;
+            timerObj = timer;
+            progressManager = progress;
+            actions = executor;
+            interactions = interactionCTRL;
+            impulseSource = impulse;
+        }
         GameObject _staringPeople = null;
         GameObject staringPeople{
             get{
@@ -50,12 +66,12 @@ namespace Investigation
 
                 case "PeopleStaringAfterReceivingPen":
                     bool penPossessed = false;
-                    if (TryGetProgress("penPossessed", out object result0))
+                    if (progressManager.TryGet("penPossessed", out object result0))
                     {
                         penPossessed = Convert.ToBoolean(result0);
                     }
                     bool notePossessed = false;
-                    if (TryGetProgress("notePossessed", out object result1))
+                    if (progressManager.TryGet("notePossessed", out object result1))
                     {
                         notePossessed = Convert.ToBoolean(result1);
                     }
@@ -64,48 +80,17 @@ namespace Investigation
                         // The objective must not depend on the Addressables load below.
                         // In a build that load can fail or complete later, which previously
                         // left this note in the saved note list indefinitely.
-                        RemoveNote("목표", "그림 그릴 수 있는 것을 찾아보자.");
-                        RemoveNote("목표", "아무 집 문이나 두드려 보자.");
-
-                        interactManager.Effects(
-                            new JObject
-                            {
-                                ["type"] = "variation",
-                                ["target"] = "Map1/House_Gathering",
-                                ["parameters"] = new JArray
-                                {
-                                    "Gathered"
-                                }
-                            }
-                        );
-                        interactManager.Effects(
-                            new JObject
-                            {
-                                ["type"] = "variation",
-                                ["target"] = "Map1/Player",
-                                ["parameters"] = new JArray
-                                {
-                                    2
-                                }
-                            }
-                        );
-                        interactManager.Effects(
-                            new JObject
-                            {
-                                ["type"] = "variation",
-                                ["target"] = "Map1/Road_Running_Trigger",
-                                ["parameters"] = new JArray
-                                {
-                                    1
-                                }
-                            }
-                        );
+                        actions.RemoveNote("목표", "그림 그릴 수 있는 것을 찾아보자.");
+                        actions.RemoveNote("목표", "아무 집 문이나 두드려 보자.");
+                        actions.SetVariation("Map1/House_Gathering", new List<string> { "Gathered" });
+                        actions.SetVariation("Map1/Player", new List<string> { "2" });
+                        actions.SetVariation("Map1/Road_Running_Trigger", new List<string> { "1" });
                         if (peopleStaringPrefab != null)
                         {
                             staringPeople = Instantiate(peopleStaringPrefab);
-                            staringPeople.GetComponent<Obj_Staring_People>().player = playerCTRL.gameObject;
-                            staringPeople.GetComponent<Obj_Staring_People>().manager = this;
-                            staringPeople.GetComponent<Obj_Staring_People>().house_gather = interactManager.FindInteractableObj("Map1/House_Gathering").gameObject;
+                            staringPeople.GetComponent<Obj_Staring_People>().player = actions.GetPlayerObject();
+                            staringPeople.GetComponent<Obj_Staring_People>().actions = actions;
+                            staringPeople.GetComponent<Obj_Staring_People>().house_gather = interactions.FindInteractableObj("Map1/House_Gathering").gameObject;
                         }
                         else
                         {
@@ -116,9 +101,9 @@ namespace Investigation
                             {
                                 GameObject obj = staringPeopleHandle.Result;
                                 staringPeople = Instantiate(obj);
-                                staringPeople.GetComponent<Obj_Staring_People>().player = playerCTRL.gameObject;
-                                staringPeople.GetComponent<Obj_Staring_People>().manager = this;
-                                staringPeople.GetComponent<Obj_Staring_People>().house_gather = interactManager.FindInteractableObj("Map1/House_Gathering").gameObject;
+                                staringPeople.GetComponent<Obj_Staring_People>().player = actions.GetPlayerObject();
+                                staringPeople.GetComponent<Obj_Staring_People>().actions = actions;
+                                staringPeople.GetComponent<Obj_Staring_People>().house_gather = interactions.FindInteractableObj("Map1/House_Gathering").gameObject;
                             }
                             else
                             {
@@ -135,42 +120,30 @@ namespace Investigation
 
                 case "IntoDream":
                     print("잠에 들었다.");
-                    playerCTRL.CanPlayerMove(false);
-                    playerCTRL.gameObject.SetActive(false);
-                    playerCTRL.gameObject.transform.position = interactManager.FindInteractableObj("Map1/House_WitchMother").position;
+                    actions.SetPlayerMovement(false);
+                    actions.SetPlayerActive(false);
+                    actions.SetPlayerPosition(interactions.FindInteractableObj("Map1/House_WitchMother").position);
                     yield return FadeScreen(true);
-                    interactManager.FindInteractableObj("Map1/House_WitchMother").gameObject.GetComponent<InteractionObj>().FadeSwitch(0,1,0,0);
-                    interactManager.FindInteractableObj("Map1/BlackCover").GetComponent<SpriteRenderer>().enabled = true;
-                    interactManager.FindInteractableObj("Map1/BlackCover").GetComponent<SpriteRenderer>().sortingOrder = 200;
-                    interactManager.FindInteractableObj("Map1/House_WitchMother").GetComponent<SpriteRenderer>().sortingOrder = 300;
-                    playerCTRL.gameObject.GetComponent<SpriteRenderer>().sortingOrder = 400;
+                    actions.FadeObjectImages("Map1/House_WitchMother", 0, 1, 0, 0);
+                    actions.SetObjectSpriteVisible("Map1/BlackCover", true);
+                    actions.SetObjectSortingOrder("Map1/BlackCover", 200);
+                    actions.SetObjectSortingOrder("Map1/House_WitchMother", 300);
+                    actions.SetPlayerSortingOrder(400);
                     yield return FadeScreen(false);
-                    interactManager.ForceInteraction("Map1/Player");
+                    actions.ForceInteraction("Map1/Player");
                     break;
 
 
                 case "LoadDreamScene":
                     //yield return FadeScreen(true);
-                    interactManager.Effects(
-                        new JObject
-                        {
-                            ["type"]="anotherMap",
-                            ["title"]="Map_Dream"
-                        }
-                    );
+                    actions.LoadInvestigationMap("Map_Dream");
                     yield return null;
                     break;
 
                     
                 case "GuideLeavesHouse":
                     int hidingTime = 10;
-                    interactManager.Effects(
-                        new JObject
-                        {
-                            ["type"] = "thought",
-                            ["thought"] = hidingTime.ToString()+"초 안에 숨어야 한다!"
-                        }
-                    );
+                    actions.ShowThought(hidingTime.ToString()+"초 안에 숨어야 한다!");
                     float timePassed = 0f;
                     timerObj.SetActive(true);
                     while (timePassed < hidingTime)
@@ -180,23 +153,13 @@ namespace Investigation
                         yield return null;
                     }
                     timerObj.SetActive(false);
-                    if (!playerCTRL.isHiding)
+                    if (!actions.IsPlayerHiding())
                     {
                         // 들키는 연출
-                        chiefManager.Inv_GameOver("엿듣고 있던 것을 들켜버렸다.");
+                        actions.GameOver("엿듣고 있던 것을 들켜버렸다.");
                         break;
                     }
-                    interactManager.Effects(
-                        new JObject
-                        {
-                            ["type"] = "variation",
-                            ["target"] = "Map1/GuideToCave",
-                            ["parameters"] = new JArray
-                            {
-                                "walk"
-                            }
-                        }
-                    );
+                    actions.SetVariation("Map1/GuideToCave", new List<string> { "walk" });
                     break;
 
                     
@@ -208,36 +171,19 @@ namespace Investigation
                         timePassed_o += Time.deltaTime;
                         yield return null;
                     }
-                    interactManager.Effects(
-                        new JObject
-                        {
-                            ["type"] = "variation",
-                            ["target"] = "Map1/Player",
-                            ["parameters"] = new JArray
-                            {
-                                7
-                            }
-                        }
-                    );
-                    interactManager.ForceInteraction("Map1/Player");
+                    actions.SetVariation("Map1/Player", new List<string> { "7" });
+                    actions.ForceInteraction("Map1/Player");
                     break;
 
                 case "Teleport_After_Cave_Interaction":
-                    playerCTRL.CanPlayerMove(false);
+                    actions.SetPlayerMovement(false);
                     yield return FadeScreen(true);
-                    playerCTRL.gameObject.transform.position = new Vector2(-1,11.8f);
+                    actions.SetPlayerPosition(new Vector3(-1, 11.8f, actions.GetPlayerPosition().z));
                     yield return new WaitForSeconds(1f);
                     yield return FadeScreen(false);
                     //playerCTRL.CanPlayerMove(true);
-                    interactManager.Effects(
-                        new JObject
-                        {
-                            ["type"]="variation",
-                            ["target"]="Map1/Player",
-                            ["parameters"]=new JArray{5}
-                        }
-                    );
-                    interactManager.ForceInteraction("Map1/Player");
+                    actions.SetVariation("Map1/Player", new List<string> { "5" });
+                    actions.ForceInteraction("Map1/Player");
                     break;
                 
                 case "screenRed":
@@ -247,7 +193,7 @@ namespace Investigation
                 
                 case "Map1_Cave_Hide":
                     Vector3 caveHidingPos = new Vector3(41.7f, -1.7f, 0);
-                    yield return StartCoroutine(MoveSmoothly(caveHidingPos, obj:playerCTRL.gameObject));
+                    yield return actions.MovePlayerTo(caveHidingPos);
                     break;
                 case "Map1_Cave_GrannyShowup":
                     Vector3 caveGrannyFinalPos = new Vector3(44f, -1.6f, 0);
@@ -263,7 +209,7 @@ namespace Investigation
                     }
                     GameObject caveGrannyPrefab = caveGrannyPrefabHandle.Result;
 
-                    GameObject grannySD = Instantiate(caveGrannyPrefab,interactManager.FindInteractableObj("Map1/Cave").position, Quaternion.identity);
+                    GameObject grannySD = Instantiate(caveGrannyPrefab,interactions.FindInteractableObj("Map1/Cave").position, Quaternion.identity);
                     grannySD.GetComponent<Animator>().SetBool("isWalking", true);
                     yield return StartCoroutine(MoveSmoothly(caveGrannyFinalPos, obj:grannySD, duration:4));
                     grannySD.GetComponent<Animator>().SetBool("isWalking", false);
@@ -272,12 +218,12 @@ namespace Investigation
                     break;
                 case "Map1_Cave_ShowUp":
                     Vector3 caveShowupPos = new Vector3(43.2f, -3f, 0);
-                    yield return StartCoroutine(MoveSmoothly(caveShowupPos, obj:playerCTRL.gameObject));
+                    yield return actions.MovePlayerTo(caveShowupPos);
                     break;
 
 
                 case "cameraShake":
-                    GetComponent<CinemachineImpulseSource>().GenerateImpulse(1f);
+                    if (impulseSource != null) impulseSource.GenerateImpulse(1f);
                     break;
             }
         }

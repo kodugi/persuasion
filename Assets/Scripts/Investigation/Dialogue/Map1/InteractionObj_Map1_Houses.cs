@@ -8,7 +8,6 @@ namespace Investigation
 public class InteractionObj_Map1_Houses: InteractionObj_Hidable
     {
         GameObject faceImg;
-        private GameManager gameManager;
         List<AsyncOperationHandle<Sprite>> handles = new List<AsyncOperationHandle<Sprite>>();
         override protected void Starter()
         {
@@ -30,7 +29,6 @@ public class InteractionObj_Map1_Houses: InteractionObj_Hidable
                 manuallyTouchable = true;
             }
             else isHidingMode = true; // 나중에 대사 생기면 false로하고*/
-            gameManager = FindFirstObjectByType<GameManager>();
 
             
             faceImg = new GameObject($"{gameObject.name}_Face");
@@ -50,13 +48,13 @@ public class InteractionObj_Map1_Houses: InteractionObj_Hidable
 
             faceImg.SetActive(false);
             /*
-            gameManager.SetSpriteImage<SpriteRenderer>(faceImg, path, handles);
+            SetSpriteImage<SpriteRenderer>(faceImg, path, handles);
             */
         }
         void OnDestroy()
         {
             if(gameObject.name.Contains("Clone")) return;
-            if(handles != null && gameManager != null) gameManager.ClearHandles(handles);
+            if(handles != null) ClearHandles(handles);
         }
         override public void variation(List<string> parameters = null)
         {

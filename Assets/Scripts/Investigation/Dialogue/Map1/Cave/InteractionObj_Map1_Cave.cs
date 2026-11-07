@@ -2,8 +2,6 @@ using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine.ResourceManagement.AsyncOperations;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 
 namespace Investigation
 {
@@ -58,26 +56,12 @@ namespace Investigation
                         break;
                     case "endQuestioning":
                         if(canEndQuestioning) {
-                            interactionManager.Effects(
-                                new JObject
-                                {
-                                    ["type"]="changeImage",
-                                    ["image"]="LD_Player_10A",
-                                    ["position"]=0
-                                }
-                            );
-                            interactionManager.JumpDialogue(61);
+                            actionExecutor.ChangeDialogueImage("LD_Player_10A", 0);
+                            actionExecutor.JumpDialogue(61);
                         }
                         else {
-                            interactionManager.Effects(
-                                new JObject
-                                {
-                                    ["type"]="changeImage",
-                                    ["image"]="LD_Player_2A",
-                                    ["position"]=0
-                                }
-                            );
-                            interactionManager.JumpDialogue(59);
+                            actionExecutor.ChangeDialogueImage("LD_Player_2A", 0);
+                            actionExecutor.JumpDialogue(59);
                         }
                         break;
                 }

@@ -5,36 +5,46 @@ namespace Investigation
 {
     public class FloatItemCTRL : MonoBehaviour
     {
-        public GameManager inventoryManager;
-        public int index;
-        // Start is called once before the first execution of Update after the MonoBehaviour is created
-        void Start()
+        private InventoryManager inventoryManager;
+        private RectTransform canvasRect;
+        private RectTransform floatingItemRect;
+        private Camera canvasCamera;
+
+        public void Initialize(InventoryManager owner, Canvas canvas)
         {
-            
+            inventoryManager = owner;
+            if (canvas == null)
+            {
+                Debug.LogError("FloatItemCTRL requires a Canvas reference.", this);
+                return;
+            }
+
+            canvasRect = canvas.transform as RectTransform;
+            floatingItemRect = transform as RectTransform;
+            canvasCamera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
         }
 
-        // Update is called once per frame
-        void Update()
+        private void Update()
         {
-            Canvas canvas = FindFirstObjectByType<Canvas>();
-            RectTransform canvasRect = canvas.GetComponent<RectTransform>();
-            RectTransform uiRect = gameObject.GetComponent<RectTransform>();
+            if (canvasRect == null || floatingItemRect == null || inventoryManager == null)
+            {
+                Destroy(gameObject);
+                return;
+            }
 
-            Vector2 localPoint;
             RectTransformUtility.ScreenPointToLocalPointInRectangle(
                 canvasRect,
                 Input.mousePosition,
-                canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera,
-                out localPoint
-            );
+                canvasCamera,
+                out Vector2 localPoint);
 
-            uiRect.anchoredPosition = localPoint;
+            floatingItemRect.anchoredPosition = localPoint;
 
             if (!Input.GetMouseButtonUp(0))
             {
                 return;
             }
-            inventoryManager.ItemRelease(index);
+            inventoryManager.ItemRelease();
             Destroy(gameObject);
         }
     }

@@ -3,25 +3,19 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine.AddressableAssets;
 using UnityEngine.ResourceManagement.AsyncOperations;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 
 namespace Investigation
 {
 public class InteractionObj_Map1_Guard1: InteractionObj
     {
         [SerializeField] private float moveSpeed = 5f;
-        private InteractionCTRL interactManager;
         private bool chasing = false;
-        private Transform player;
         private AsyncOperationHandle<RuntimeAnimatorController> animatorHandle;
         private Animator animator;
         AudioClip footstepSound=null;
         AsyncOperationHandle<AudioClip> footstepSoundHandle;
         protected override void Starter()
         {
-            interactManager = GameObject.FindFirstObjectByType<InteractionCTRL>();
-            player = GameObject.FindFirstObjectByType<PlayerCTRL>().transform;
             StartCoroutine(LoadAnim());
         }
 
@@ -46,34 +40,18 @@ public class InteractionObj_Map1_Guard1: InteractionObj
         void Update()
         {
             if(chasing) {
-                transform.position = Vector3.MoveTowards(transform.position,player.position,moveSpeed * Time.deltaTime);
-                player.gameObject.GetComponent<PlayerCTRL>().CanPlayerMove(false);
+                transform.position = Vector3.MoveTowards(transform.position,playerController.transform.position,moveSpeed * Time.deltaTime);
+                actionExecutor.SetPlayerMovement(false);
 
             }
         }
         private void OnTriggerEnter2D(Collider2D collision)
         {
             if (collision.gameObject.CompareTag("Player") && chasing) {
-                /*interactManager.Effects(
-                    new JObject
-                    {
-                        ["type"]="changeCamera",
-                        ["target"]="Player",
-                        ["duration"]=0
-                    }
-                );*/
                 chasing = false;
                 animator.SetBool("Running", false);
-                StopFootstepSound();
-                interactManager.ForceInteraction(obj_name);
-                interactManager.Effects(
-                    new JObject
-                    {
-                        ["type"]= "variation",
-                        ["target"]= "Map1/Guard1",
-                        ["parameters"]= new JArray{"Pull"}
-                    }
-                );
+                actionExecutor.ForceInteraction(obj_name);
+                actionExecutor.SetVariation("Map1/Guard1", new List<string> { "Pull" });
                 SaveCurrPos();
             }
         }
@@ -87,15 +65,7 @@ public class InteractionObj_Map1_Guard1: InteractionObj
                         if(state ==0) {
                             chasing = true;
                             animator.SetBool("Running", true);
-                            PlayFootstepSound();/*
-                            interactManager.Effects(
-                                new JObject
-                                {
-                                    ["type"]="changeCamera",
-                                    ["target"]="Map1/Guard1",
-                                    ["duration"]=0.5f
-                                }
-                            );*/
+                            PlayFootstepSound();
                         }
                         break;
                     case "Caught":
@@ -107,7 +77,7 @@ public class InteractionObj_Map1_Guard1: InteractionObj
                     case "Pull":
                         animator.enabled = false;
                         FadeSwitch(0,4, 0, 0f);
-                        FadeObject(player.gameObject, false, 0, 0f,false);
+                        actionExecutor.FadePlayer(false, 0f);
                         if (animatorHandle.IsValid())
                         {
                             Addressables.Release(animatorHandle);
@@ -135,12 +105,8 @@ public class InteractionObj_Map1_Guard1: InteractionObj
                     footstepSound = footstepSoundHandle.Result;
                 }
             }
-            audioSource.PlayOneShot(footstepSound);
+            actionExecutor.PlaySound(footstepSound);
             yield return null;
-        }
-         void StopFootstepSound()
-        {
-            audioSource.Stop();
         }
         void OnDestroy()
         {

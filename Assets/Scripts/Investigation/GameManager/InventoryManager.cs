@@ -9,42 +9,51 @@ using UnityEngine.EventSystems;
 
 namespace Investigation
 {
-    public partial class GameManager
+    public class InventoryManager : Utility
     {
-        public InputActions inputAction;
-        [SerializeField] private GameObject inventoryPanel;
+        public InputActions inputAction { get; private set; }
+        private GameObject inventoryPanel;
         private GameObject inventoryContentHolder;
         private CustomScrollRect inventoryOperator;
-        [SerializeField] private GameObject inventoryItemPrefab;
-        [SerializeField] private GameObject inventoryItemFloatingPrefab;
+        private GameObject inventoryItemPrefab;
+        private GameObject inventoryItemFloatingPrefab;
+        private SaveManager saveManager;
+        private InvestigationActionExecutor actionExecutor;
+        private Canvas canvas;
         List<string> inventoryItems = new List<string>();
         List<AsyncOperationHandle<Sprite>> inventoryHandles = new List<AsyncOperationHandle<Sprite>>();
         private Coroutine panelFading;
         string floatingItemName="";
         bool autoClose = false;
-        void InventoryAwake()
+        private bool interactionEnabled = true;
+        public void Configure(SaveManager save, InvestigationActionExecutor actions, Canvas canvasReference,
+            GameObject panel, GameObject itemPrefab, GameObject floatingPrefab)
         {
-            saveManager.TryLoadData("inventory", out inventoryItems);
+            saveManager = save;
+            actionExecutor = actions;
+            canvas = canvasReference;
+            inventoryPanel = panel;
+            inventoryItemPrefab = itemPrefab;
+            inventoryItemFloatingPrefab = floatingPrefab;
         }
-        void InventoryStart()
+        public void Initialize()
         {
+            if (inventoryPanel == null)
+            {
+                Debug.LogError("InventoryManager requires an inventory panel reference.", this);
+                return;
+            }
+            if (saveManager != null) saveManager.TryLoadData("inventory", out inventoryItems);
+            if (inputAction == null) inputAction = new InputActions();
+            inputAction.Player.Enable();
             inventoryContentHolder = inventoryPanel.transform.Find("Scroll").Find("Viewport").Find("Content").gameObject;
             inventoryOperator = inventoryPanel.transform.Find("Scroll").GetComponent<CustomScrollRect>();
             inventoryOperator.inventoryManager = this;
             //PreviewInventory();
         }
-        void InventoryOnApplicationQuit()
+        public void Tick()
         {
-            /*
-            if (saveManager != null && saveManager.resetOnQuit)
-            {
-                return;
-            }
-
-            saveManager.SaveData("inventory", inventoryItems);*/
-        }
-        void InventoryUpdate()
-        {
+            if (inputAction == null) return;
             if(inputAction.Player.Interact.WasPressedThisFrame())
             {
                 autoClose = false;
@@ -67,6 +76,11 @@ namespace Investigation
                 }
             }
         }
+        private void Update()
+        {
+            if (interactionEnabled) Tick();
+        }
+        public void SetInteractionEnabled(bool enabled) => interactionEnabled = enabled;
         Vector2 InventoryItemPosCalc(int index)
         {
             Vector2 pos = new Vector2(0,0);
@@ -89,8 +103,9 @@ namespace Investigation
             if(doFade) FadeObject(inventoryPanel, true, 0f, 0f, false);
             panelFading = null;
         }
-        void CloseInventory(bool doFade=true)
+        public void CloseInventory(bool doFade=true)
         {
+            if (inventoryPanel == null) return;
             if (doFade)
             {
                 panelFading = FadeObject(inventoryPanel, false, 0f, 0f, false);
@@ -99,7 +114,7 @@ namespace Investigation
             {
                 inventoryPanel.SetActive(false);
             }
-            if (inventoryContentHolder.transform.childCount > 0)
+            if (inventoryContentHolder != null && inventoryContentHolder.transform.childCount > 0)
             {
                 foreach (Transform child in inventoryContentHolder.transform)
                 {
@@ -129,7 +144,7 @@ namespace Investigation
             bool doQuit = AddItemException(itemName);
             if(doQuit) return;
             inventoryItems.Add(itemName);
-            saveManager.SaveData("inventory", data:inventoryItems);
+            saveManager?.SaveData("inventory", data:inventoryItems);
             if(doPreview) PreviewInventory();
         }
         bool AddItemException(string itemName)
@@ -138,7 +153,7 @@ namespace Investigation
             switch (itemName)
             {
                 case "note":
-                    AddProgress("notePossessed", true);
+                    actionExecutor?.SetProgress("notePossessed", true);
                     return true;
                     //break;
                 default:
@@ -149,23 +164,28 @@ namespace Investigation
         public void RemoveItem(string itemName, bool doPreview=true)
         {
             inventoryItems.Remove(itemName);
-            saveManager.SaveData("inventory", data:inventoryItems);
+            saveManager?.SaveData("inventory", data:inventoryItems);
             if(doPreview) PreviewInventory();
         }
         public void ItemClicked(int selectionIdx, GameObject selectionObj)
         {
             string item = inventoryItems[selectionIdx];
-            GameObject floatingItem = Instantiate(inventoryItemFloatingPrefab, selectionObj.transform.position, Quaternion.identity, GameObject.Find("Canvas").gameObject.transform);
+            if (canvas == null)
+            {
+                Debug.LogError("InventoryManager requires a Canvas reference to start item dragging.", this);
+                return;
+            }
+
+            GameObject floatingItem = Instantiate(inventoryItemFloatingPrefab, selectionObj.transform.position, Quaternion.identity, canvas.transform);
             floatingItem.name = item+"_"+selectionIdx.ToString()+"_Floating";
             SetSpriteImage<Image>(floatingItem, item, inventoryHandles);
             FloatItemCTRL obj_inv_FloatItemCTRL = floatingItem.AddComponent<FloatItemCTRL>();
-            obj_inv_FloatItemCTRL.inventoryManager = this;
-            obj_inv_FloatItemCTRL.index = selectionIdx;
+            obj_inv_FloatItemCTRL.Initialize(this, canvas);
             floatingItemName = item;
             RemoveItem(item,false);
             OpenInventory();
         }
-        public void ItemRelease(int floatingIdx)
+        public void ItemRelease()
         {
             PointerEventData data = new PointerEventData(EventSystem.current);
             data.position = Input.mousePosition;
@@ -180,15 +200,16 @@ namespace Investigation
                 if(result.gameObject.tag == "InventoryObj")
                 {
                     if(result.gameObject.name.Contains("Float")) continue;
-                    if(int.Parse(result.gameObject.name.Substring(result.gameObject.name.LastIndexOf('_')+1))==floatingIdx) continue;
-                    targetObjIdx = int.Parse(result.gameObject.name.Substring(result.gameObject.name.LastIndexOf('_')+1));
+                    int candidateIndex = int.Parse(result.gameObject.name.Substring(result.gameObject.name.LastIndexOf('_')+1));
+                    if (candidateIndex >= 0 && candidateIndex < inventoryItems.Count)
+                        targetObjIdx = candidateIndex;
                 }
             }
             AddItem(floatingItemName, false);
             OpenInventory();
             if(targetObjIdx != -1)
             {
-                CombinationEffect(floatingIdx, targetObjIdx);
+                CombinationEffect(inventoryItems.Count - 1, targetObjIdx);
             }
 
             Vector2 mousePos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
@@ -198,11 +219,12 @@ namespace Investigation
                 //print(hit.gameObject.name);
                 if(hit.gameObject.tag == "Inv_Interactable")
                 {
-                    hit.gameObject.GetComponent<InteractionObj>().InventoryItemDraggedOn(floatingItemName);
+                    InteractionObj interactionObj = hit.gameObject.GetComponent<InteractionObj>();
+                    if (interactionObj != null) actionExecutor?.UseInventoryItemOnObject(interactionObj.obj_name, floatingItemName);
                 }
                 else if(hit.gameObject.tag == "Player")
                 {
-                    hit.gameObject.GetComponent<PlayerCTRL>().InventoryItemDraggedOn(floatingItemName);
+                    actionExecutor?.UseInventoryItemOnPlayer(floatingItemName);
                 }
             }
         }
@@ -212,10 +234,15 @@ namespace Investigation
         };
         void CombinationEffect(int id1, int id2)
         {
+            if (id1 < 0 || id1 >= inventoryItems.Count || id2 < 0 || id2 >= inventoryItems.Count || id1 == id2)
+                return;
             string newItem = CombinationEffectChecker(inventoryItems[id1], inventoryItems[id2]);
             if(newItem == "") return;
-            RemoveItem(inventoryItems[id1], false);
-            RemoveItem(inventoryItems[id2], false);
+            int firstIndex = Mathf.Max(id1, id2);
+            int secondIndex = Mathf.Min(id1, id2);
+            inventoryItems.RemoveAt(firstIndex);
+            inventoryItems.RemoveAt(secondIndex);
+            saveManager?.SaveData("inventory", data: inventoryItems);
             AddItem(newItem);
             CombinationEvent(newItem);
             CloseInventory();
@@ -234,8 +261,27 @@ namespace Investigation
             switch (newItem)
             {
                 case "Inventory_ButterflyNet":
-                    playerCTRL.Think("새도 잡을 수 있을 것 같은 커다란 잠자리채를 만들었다!");
+                    actionExecutor?.ShowThought("새도 잡을 수 있을 것 같은 커다란 잠자리채를 만들었다!");
                     break;
+            }
+        }
+        public void Clear()
+        {
+            inventoryItems.Clear();
+            if (inventoryPanel != null) CloseInventory(false);
+        }
+        public void DisableInput()
+        {
+            if (inputAction != null) inputAction.Player.Disable();
+        }
+        private void OnDestroy()
+        {
+            ClearHandles(inventoryHandles);
+            if (inputAction != null)
+            {
+                inputAction.Player.Disable();
+                inputAction.Dispose();
+                inputAction = null;
             }
         }
     }

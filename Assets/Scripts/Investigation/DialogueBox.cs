@@ -7,14 +7,14 @@ using System.Collections.Generic;
 using UnityEngine.AddressableAssets;
 using UnityEngine.ResourceManagement.AsyncOperations;
 using System.Linq;
+using System;
 
 namespace Investigation
 {
     public class DialogueBox : Utility
     {
+        public event Action<int, List<JObject>> ChoiceSelected;
         public JObject data;
-        public InteractionCTRL interactionScript;
-        public string interactionName;
         [SerializeField] private GameObject buttonPrefab;
         int singleOption_nextIndex = -100;
         List<JObject> effectList = new List<JObject>();
@@ -44,6 +44,18 @@ namespace Investigation
                 }
             }
             DisplayDialogue(0);
+        }
+        public void Begin(JObject dialogueData)
+        {
+            data = dialogueData;
+            gameObject.SetActive(true);
+            Initialize();
+        }
+        public void Close()
+        {
+            StopTyping();
+            ClearHandles(handles);
+            gameObject.SetActive(false);
         }
         List<string> shortImages = new List<string>{"LD_Player", "LD_Map1_Granny", "LD_Sister"};
         List<string> tallImages = new List<string>{"LD_Map1_Man2"};
@@ -102,8 +114,8 @@ namespace Investigation
             float elapsed = 0f;
 
             // 실행할 때마다 패턴도 조금씩 달라짐
-            float phase1 = Random.Range(0f, Mathf.PI * 2f);
-            float phase2 = Random.Range(0f, Mathf.PI * 2f);
+            float phase1 = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
+            float phase2 = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
 
             while (elapsed < duration)
             {
@@ -136,19 +148,7 @@ namespace Investigation
 
             if(singleOption_nextIndex == -100) return;
 
-            foreach (JObject effect in effectList)
-            {
-                interactionScript.Effects(effect);
-            }
-            if(singleOption_nextIndex == -1)
-            {
-                interactionScript.SignalEnding(interactionName);
-                Destroy(gameObject);
-            }
-            else
-            {
-                DisplayDialogue(singleOption_nextIndex);
-            }
+            SubmitChoice(singleOption_nextIndex, effectList);
         }
         public void DisplayDialogue(int index, bool ignoreNext=false)
         {
@@ -199,22 +199,27 @@ namespace Investigation
                     button.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, 55*(buttonCnt-1-i)+30);
                     
                     int nextIndex = (int)dialogue["buttons"][i]["next"];
+                    List<JObject> effects = new List<JObject>();
                     for(int j = 0; j < ((JArray)dialogue["buttons"][i]["effects"]).Count; j++)
-                    {
-                        JObject effect = (JObject)dialogue["buttons"][i]["effects"][j];
-                        button.GetComponent<UnityEngine.UI.Button>().onClick.AddListener(() => interactionScript.Effects(effect));
-                    }
-                    if(nextIndex == -1)
-                    {
-                        button.GetComponent<UnityEngine.UI.Button>().onClick.AddListener(() => Destroy(gameObject));
-                        button.GetComponent<UnityEngine.UI.Button>().onClick.AddListener(() => interactionScript.SignalEnding(interactionName));
-                    }
-                    else
-                    {
-                        button.GetComponent<UnityEngine.UI.Button>().onClick.AddListener(() => DisplayDialogue(nextIndex));
-                    }
+                        effects.Add((JObject)dialogue["buttons"][i]["effects"][j]);
+                    button.GetComponent<UnityEngine.UI.Button>().onClick.AddListener(() => HandleButtonChoice(nextIndex, effects));
                 }
             }
+        }
+
+        private void SubmitChoice(int nextIndex, List<JObject> effects)
+        {
+            ChoiceSelected?.Invoke(nextIndex, effects);
+        }
+
+        private void HandleButtonChoice(int nextIndex, List<JObject> effects)
+        {
+            if (typeDialogueEntry != null)
+            {
+                CompleteTyping();
+                return;
+            }
+            SubmitChoice(nextIndex, effects);
         }
 
         IEnumerator TypeDialogueEntry(TMPro.TextMeshProUGUI descriptionText, string content)
@@ -248,12 +253,7 @@ namespace Investigation
         void OnDestroy()
         {
             StopTyping();
-            // 대화 전환 중 이전 대화창이 파괴될 때, 새 대화의 상호작용 상태를
-            // 종료하지 않도록 현재 관리 중인 대화창인지 확인한다.
-            if (interactionScript != null && interactionScript.dialogueScript == this)
-            {
-                interactionScript.InteractionEnd();
-            }
+            ClearHandles(handles);
         }
     }   
 }

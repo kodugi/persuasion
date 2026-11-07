@@ -9,13 +9,9 @@ namespace Investigation
         public override string StartInteraction()
         {
             string interactionName = base.StartInteraction();
-            Transform bedTransform = interactionManager.FindInteractableObj(BedObjectName);
-
-            if (bedTransform != null &&
-                bedTransform.TryGetComponent(out InteractionObj bed))
+            if (actionExecutor.FindObject(BedObjectName) != null)
             {
-                bed.state = 1;
-                bed.variation();
+                actionExecutor.SetObjectState(BedObjectName, 1);
             }
             else
             {

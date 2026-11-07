@@ -14,7 +14,7 @@ public class InteractionObj_Map1_FishNet: InteractionObj
         override public void CheckState()
         {
             base.CheckState();
-            gameManager.TryGetProgress("fishNetPossessed", out object fishNetPossessed);
+            progressManager.TryGet("fishNetPossessed", out object fishNetPossessed);
             if(fishNetPossessed != null && ((bool)fishNetPossessed)==true)
             {
                 Destroy(gameObject);

@@ -1,7 +1,5 @@
 using UnityEngine;
 using System.Collections.Generic;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 
 namespace Investigation
 {
@@ -21,14 +19,8 @@ public class InteractionObj_Map1_Road_Running_Trigger: InteractionObj
         private void OnTriggerEnter2D(Collider2D collision)
         {
             if (collision.gameObject.CompareTag("Player") && state == 1) {
-                interactionManager.Effects(
-                    new JObject
-                    {
-                        ["type"]="cutScene",
-                        ["title"]="screenRed"
-                    }
-                );
-                interactionManager.ForceInteraction("Map1/Player");
+                actionExecutor.StartCutScene("screenRed");
+                actionExecutor.ForceInteraction("Map1/Player");
             }
         }
     }

@@ -1945,7 +1945,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cab3e1de04ebc445b8873fc6eea724e2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Investigation.InteractionCTRL
-  dialogueBox: {fileID: 4313908671361744220, guid: 7cf6aa8d91ea444edb310df986c5dc86, type: 3}
+  dialogueBoxPrefab: {fileID: 1934399479757325449, guid: 7cf6aa8d91ea444edb310df986c5dc86, type: 3}
+  dialogueCanvas: {fileID: 1274290563}
   interactionGuide: {fileID: 5443706658675615566}
   anchorPosition: 0000000055000000
   interactables: {fileID: 190524684}
@@ -1965,6 +1966,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7c9f1ceb054904ba18ed286ea9e20b28, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Investigation.GameManager
+  standaloneMapId: Map_Unicon_Temp
   screenHider: {fileID: 2128851318}
   screenReddener: {fileID: 580898909}
   interactablePrefab: {fileID: 3928896895775994901, guid: d7c96213b76894930a2512f0e2685c64, type: 3}
@@ -1978,6 +1980,7 @@ MonoBehaviour:
   notePanel: {fileID: 1405770748650178747}
   noteTitlePrefab: {fileID: 7569517289463913548, guid: 45fc8c4a290e04390864aa3f89f4edce, type: 3}
   noteContentPrefab: {fileID: 735144260935552970, guid: 20432788f82bf4aa08300f5f080871fb, type: 3}
+  canvas: {fileID: 1274290562}
   peopleStaringPrefab: {fileID: 3791889609765624360, guid: e0655f89d4be2414d93d6f3f7afc4064, type: 3}
 --- !u!114 &838975304
 MonoBehaviour:

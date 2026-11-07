@@ -69,9 +69,9 @@ public partial class SaveManager : MonoBehaviour
             return;
         }
 
-        var gameManager = FindFirstObjectByType<Investigation.GameManager>();
-        if (gameManager != null)
-            gameManager.ClearSaveData();
+        // The reset must clear active owner caches as well as persisted files.
+        // Keep that cross-owner request routed through the executor.
+        instance.actionExecutor?.ClearOwnerDataForSaveReset();
 
         instance.generalSave.Clear();
 

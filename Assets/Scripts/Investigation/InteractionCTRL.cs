@@ -1,21 +1,20 @@
 using UnityEngine;
 using UnityEngine.UI;
 using Newtonsoft.Json.Linq;
-using Newtonsoft.Json;
 using System;
 using System.Collections;
 using System.Collections.Generic;
 
 namespace Investigation
 {
-    public class InteractionCTRL : Utility
+    public class InteractionCTRL : Utility, IInteractionObjectLookup
     {
-        [SerializeField] private GameObject dialogueBox;
+        [SerializeField] private DialogueBox dialogueBoxPrefab;
+        [SerializeField] private Transform dialogueCanvas;
         [SerializeField] private GameObject interactionGuide;
         [SerializeField] private List<int> anchorPosition;
         [SerializeField] private GameObject interactables;
         [SerializeField] private GameObject previewMap;
-        GameManager manager;
         DialogueBox _dialogueScript;
         public DialogueBox dialogueScript
         {
@@ -27,27 +26,75 @@ namespace Investigation
         }
         PlayerCTRL playerCTRL;
         private Vector2 anchorPos;
-        SaveManager saveManager;
-        private List<string> interactionQueue = new List<string>();
-        public bool isInteracting = false;
+        private InvestigationActionExecutor actionExecutor;
+        private string activeInteractionName;
+        private readonly List<InteractionObj> interactionQueue = new List<InteractionObj>();
+        private readonly Queue<string> pendingInteractions = new Queue<string>();
+        private bool isInteracting = false;
+        public Transform InteractablesRoot => interactables == null ? null : interactables.transform;
         void Start()
         {
             interactionGuide.SetActive(false);
             anchorPos = new Vector2(anchorPosition[0], anchorPosition[1]);
-            manager = GameObject.FindFirstObjectByType<GameManager>().GetComponent<GameManager>();
-            playerCTRL = GameObject.FindFirstObjectByType<PlayerCTRL>().GetComponent<PlayerCTRL>();
-            saveManager = GameObject.FindFirstObjectByType<SaveManager>().GetComponent<SaveManager>();
+            if (dialogueScript == null) InitializeDialogueBox();
+        }
+        public void InitializeDialogueBox()
+        {
+            if (dialogueScript != null) return;
+            if (dialogueBoxPrefab == null || dialogueCanvas == null)
+            {
+                Debug.LogError("InteractionCTRL requires a DialogueBox prefab and Canvas reference.", this);
+                return;
+            }
+            GameObject dialogueObject = Instantiate(dialogueBoxPrefab.gameObject, dialogueCanvas);
+            dialogueScript = dialogueObject.GetComponent<DialogueBox>();
+            if (dialogueScript == null)
+            {
+                Debug.LogError("The assigned dialogue prefab has no DialogueBox component.", dialogueObject);
+                Destroy(dialogueObject);
+                return;
+            }
+            dialogueScript.ChoiceSelected += OnDialogueChoiceSelected;
+            dialogueObject.SetActive(false);
+            actionExecutor?.SetDialogueBox(dialogueScript);
+        }
+        public void SetPlayerController(PlayerCTRL player)
+        {
+            if (playerCTRL != null) playerCTRL.InteractionZoneChanged -= OnInteractionZoneChanged;
+            playerCTRL = player;
+            if (playerCTRL != null) playerCTRL.InteractionZoneChanged += OnInteractionZoneChanged;
+        }
+        public void SetActionExecutor(InvestigationActionExecutor executor) => actionExecutor = executor;
+        private void OnDestroy()
+        {
+            if (playerCTRL != null) playerCTRL.InteractionZoneChanged -= OnInteractionZoneChanged;
+            if (dialogueScript != null) dialogueScript.ChoiceSelected -= OnDialogueChoiceSelected;
+        }
+        private void OnDialogueChoiceSelected(int nextIndex, List<JObject> effects)
+        {
+            foreach (JObject effect in effects) actionExecutor?.ExecuteJsonEffect(effect);
+            if (nextIndex == -1)
+            {
+                SignalEnding(activeInteractionName);
+                EndInteraction();
+            }
+            else actionExecutor?.DisplayDialogue(nextIndex);
+        }
+        private void OnInteractionZoneChanged(InteractionObj interactionObj, bool entered)
+        {
+            if (interactionObj != null) QueueInteraction(interactionObj, entered);
         }
         public string GetLastQueue()
         {
             for(int i = interactionQueue.Count - 1; i >=0; i--)
             {
-                string id = interactionQueue[i];
-                if (playerCTRL.AlreadyHiding(FindInteractableObj(id).gameObject))
+                InteractionObj interactionObj = interactionQueue[i];
+                if (interactionObj == null) continue;
+                if (playerCTRL.AlreadyHiding(interactionObj.gameObject))
                 {
                     continue;
                 }
-                return id;
+                return interactionObj.obj_name;
             }
             return null;
         }
@@ -63,12 +110,15 @@ namespace Investigation
         /// 
         /// </summary>
         /// <param name="name">Object Name</param>
-        public void QueueInteraction(string name, bool insertion)
+        public void QueueInteraction(InteractionObj interactionObj, bool insertion)
         {
-            if (insertion) interactionQueue.Add(name);
+            if (insertion)
+            {
+                if (!interactionQueue.Contains(interactionObj)) interactionQueue.Add(interactionObj);
+            }
             else {
-                if (interactionQueue.Contains(name)) interactionQueue.Remove(name);
-                else Debug.LogWarning("Attempted to remove an interaction that was not in the queue: " + name);
+                if (interactionQueue.Contains(interactionObj)) interactionQueue.Remove(interactionObj);
+                else Debug.LogWarning("Attempted to remove an interaction that was not in the queue: " + interactionObj.obj_name);
             }
             InteractionGuideUpdate();
         }
@@ -121,12 +171,22 @@ namespace Investigation
             if (interactionQueue.Contains(name)) Interact(name);
             else Debug.LogWarning("Attempted to force an interaction that was not in the queue: " + name);*/
         }
+        public void ForceInteractionWhenAvailable(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return;
+            if (!isInteracting)
+            {
+                Interact(name);
+                return;
+            }
+            pendingInteractions.Enqueue(name);
+        }
         private void Interact(string name)
         {
             string id = name;
-            EndInteraction();
+            EndInteraction(isStarting: true);
             isInteracting = true;
-            playerCTRL.CanPlayerMove(false);
+            actionExecutor?.SetPlayerMovement(false);
             FinishBlinking();
             //InteractionGuideUpdate("off");
 
@@ -140,13 +200,9 @@ namespace Investigation
             }
             string json = InvestigationJsonLoader.LoadDialogue(id, state);
             JObject data = JObject.Parse(json);
-            GameObject obj = Instantiate(dialogueBox, GameObject.Find("Canvas").transform);
             //obj.GetComponent<RectTransform>().anchoredPosition = anchorPos;
-            dialogueScript = obj.GetComponent<DialogueBox>();
-            dialogueScript.interactionName = name;
-            dialogueScript.interactionScript = this;
-            dialogueScript.data = data;
-            dialogueScript.Initialize();
+            activeInteractionName = name;
+            actionExecutor?.BeginDialogue(data);
         }
         public void SignalEnding(string name)
         {
@@ -155,144 +211,40 @@ namespace Investigation
             if(FindInteractableObj(name) != null) interactingObj = FindInteractableObj(name).GetComponent<InteractionObj>();
             if(interactingObj != null) interactingObj.EndInteraction();
         }
-        public void InteractionEnd()
+        public void InteractionEnd(bool isStarting = false)
         {
-            dialogueScript = null;
+            actionExecutor?.CloseDialogue();
             isInteracting = false;
-            playerCTRL.CanPlayerMove(true);
+            actionExecutor?.SetPlayerMovement(true);
             InteractionGuideUpdate();
+            if (!isStarting && pendingInteractions.Count > 0)
+                Interact(pendingInteractions.Dequeue());
         }
         public void EndInteraction(bool isStarting=false)
         {
-            if (dialogueScript != null && !isStarting) Destroy(dialogueScript.gameObject);
-            
-            InteractionEnd();
+            InteractionEnd(isStarting);
         }
         public Transform FindInteractableObj(string target)
         {
-            Transform targetT = null;
-            foreach (Transform child in GameObject.Find("Interactables").transform)
+            if (interactables == null) return null;
+            foreach (Transform child in interactables.transform)
             {
-                if(child.gameObject.name==target) targetT = child;
+                if(child.gameObject.name==target) return child;
             }
-            return targetT;
+            return null;
+        }
+        public InteractionObj FindInteractionObject(string target)
+        {
+            Transform found = FindInteractableObj(target);
+            return found == null ? null : found.GetComponent<InteractionObj>();
         }
         public void SaveObjPos(string obj_name, Vector3 currPos)
         {
-            manager.SaveCharacterPosition(obj_name, currPos);
-        }
-        public void Effects(JObject effect)
-        {
-            string type = (string)effect["type"];
-            switch (type)
-            {
-                case "note":
-                    string topic = (string)effect["topic"];
-                    List<string> notes = new List<string>();
-                    foreach (var note in (JArray)effect["content"]) notes.Add((string)note);
-                    if (saveManager.TryGetGeneralData("noteLock", out object noteLock0) && !(bool)noteLock0)
-                    {
-                        manager.AddNote(topic, notes);
-                    }
-                    break;
-                case "noteRemove":
-                    string topic_remove = (string)effect["topic"];
-                    string note_remove = (string)(((JArray)effect["content"])[0]);
-                    if (saveManager.TryGetGeneralData("noteLock", out object noteLock1) && !(bool)noteLock1)
-                    {
-                        manager.RemoveNote(topic_remove, note_remove);
-                    }
-                    break;
-                case "variation":
-                    string target = (string)effect["target"];
-                    //print(target);
-                    List<string> parameters = JsonConvert.DeserializeObject<List<string>>(effect["parameters"].ToString());
-                    if(FindInteractableObj(target) != null) FindInteractableObj(target).GetComponent<InteractionObj>().variation(parameters);
-                    else Debug.LogWarning("Tried to apply variation on a not-existing object: "+target);
-                    break;
-                case "item":
-                    string item = (string)effect["name"];
-                    manager.AddItem(item);
-                    break;
-                case "item_remove":
-                    string item_2_remove= (string)effect["name"];
-                    manager.RemoveItem(item_2_remove);
-                    break;
-                case "persuade":
-                    string autoInteractionOnReturn = null;
-                    string returnInvestigationScene = null;
-                    if(effect.ContainsKey("autoReturn")) autoInteractionOnReturn = (string)effect["autoReturn"];
-                    if(effect.ContainsKey("returnMap")) returnInvestigationScene = (string)effect["returnMap"];
-                    manager.LoadGameScene(
-                        (string)effect["title"],
-                        autoInteractionOnReturn,
-                        returnInvestigationScene);
-                    break;
-                case "anotherMap":
-                    //string autoInteractionOnReturn = null;
-                    //if(effect.ContainsKey("autoReturn")) autoInteractionOnReturn = (string)effect["autoReturn"];
-                    print("hi");
-                    manager.LoadAnotherInvestigationScene((string)effect["title"]);
-                    break;
-                case "delete":
-                    string target_deletion = (string)effect["target"];
-                    if(FindInteractableObj(target_deletion) != null) Destroy(FindInteractableObj(target_deletion).gameObject);
-                    else Debug.LogWarning("Tried to delete a not-existing object: "+target_deletion);
-                    break;
-                case "changeTitle":
-                    dialogueScript.ChangeTitle((string)effect["title"]);
-                    break;
-                case "changeImage":
-                    dialogueScript.ChangeImage((string)effect["image"], int.Parse((string)effect["position"]));
-                    break;
-                case "playSound":
-                    string audioSource = (string)effect["source"];
-                    string clipName = (string)effect["clip"];
-                    if(audioSource=="BGM") ChiefManager.Instance.PlayBGM(clipName);
-                    else if(audioSource=="Player") ; //playerCTRL.???(clipName)
-                    else ; //FindInteractableObj(audioSource).???(clipName);
-                    break;
-                case "thought":
-                    string thought = (string)effect["thought"];
-                    playerCTRL.Think(thought);
-                    break;
-                case "progress":
-                    string key = (string)effect["key"];
-                    object value = effect["value"];
-                    manager.AddProgress(key, value);
-                    break;
-                case "cutScene":
-                    manager.CutScene((string)effect["title"]);
-                    break;
-                case "changeMap":
-                    ChiefManager.Instance.ChangeInvestigationMap((string)effect["title"]);
-                    break;
-                case "forceInteraction":
-                    string target_interaction = (string)effect["target"];
-                    ForceInteraction(target_interaction);
-                    break;
-                case "hide":
-                    playerCTRL.Hide((string)effect["name"]);
-                    break;
-                case "FinalMap":
-                    saveManager.AddGeneralData("FinalMap", (string)effect["title"]);
-                    break;
-                case "changeCamera":
-                    string camTarget = (string)effect["target"];
-                    float camMoveDuration = (float)effect["duration"];
-                    if(camTarget == "Player") manager.ChangeCamera(playerCTRL.gameObject.transform,camMoveDuration);
-                    else manager.ChangeCamera(FindInteractableObj(camTarget),camMoveDuration);
-                    break;
-                case "shakeCharacter":
-                    if(dialogueScript!=null){
-                        dialogueScript.ShakeCharacter(int.Parse((string)effect["position"]),float.Parse((string)effect["strength"]));
-                    }
-                    break;
-            }
+            actionExecutor?.SavePosition(obj_name, currPos);
         }
         public void JumpDialogue(int destination)
         {
-            dialogueScript.DisplayDialogue(destination, true);
+            actionExecutor?.DisplayDialogue(destination, true);
         }
     }
 }

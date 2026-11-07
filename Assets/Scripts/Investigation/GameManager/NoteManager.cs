@@ -1,109 +1,104 @@
-using UnityEngine;
-using UnityEngine.UI;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 using System.Collections;
 using System.Collections.Generic;
-using UnityEngine.AddressableAssets;
-using UnityEngine.ResourceManagement.AsyncOperations;
+using UnityEngine;
+using UnityEngine.UI;
 
 namespace Investigation
 {
-    public partial class GameManager
+    /// <summary>Owns Investigation notes, their persistence, and the note UI.</summary>
+    public sealed class NoteManager : Utility
     {
+        private SaveManager saveManager;
         private Dictionary<string, List<string>> notes = new Dictionary<string, List<string>>();
-        [SerializeField] private GameObject noteButton;
-        [SerializeField] private GameObject notePanel;
-        [SerializeField] private GameObject noteTitlePrefab;
-        [SerializeField] private GameObject noteContentPrefab;
-        void NoteAwake()
+        private GameObject noteButton;
+        private GameObject notePanel;
+        private GameObject noteTitlePrefab;
+        private GameObject noteContentPrefab;
+
+        public void Initialize(SaveManager save, GameObject button, GameObject panel,
+            GameObject titlePrefab, GameObject contentPrefab)
         {
-            saveManager.TryLoadData<Dictionary<string, List<string>>>("notes", out notes);
-        }
-        void NoteStart()
-        {
-            if (noteButton == null)
+            saveManager = save;
+            noteButton = button;
+            notePanel = panel;
+            noteTitlePrefab = titlePrefab;
+            noteContentPrefab = contentPrefab;
+            if (saveManager != null)
+                saveManager.TryLoadData("notes", out notes);
+
+            if (noteButton == null || !noteButton.TryGetComponent(out Button buttonComponent))
             {
-                Debug.LogError("GameManager noteButton reference is missing.", this);
+                Debug.LogError("NoteManager requires a note button with a Button component.", this);
                 return;
             }
-
-            if (!noteButton.TryGetComponent(out Button button))
-            {
-                Debug.LogError("GameManager noteButton does not have a Button component.", noteButton);
-                return;
-            }
-
-            button.onClick.AddListener(ViewNotes);
-
-            if(saveManager.TryGetGeneralData("noteLock", out object result))
-            {
-                NoteLock((bool)result);
-            }
+            buttonComponent.onClick.RemoveListener(ViewNotes);
+            buttonComponent.onClick.AddListener(ViewNotes);
+            if (saveManager.TryGetGeneralData("noteLock", out object locked)) NoteLock((bool)locked);
         }
-        void NoteOnApplicationQuit()
-        {
-            /*
-            if (saveManager != null && saveManager.resetOnQuit)
-            {
-                return;
-            }
 
-            saveManager.SaveData("notes", notes);*/
-        }
         public void NoteLock(bool doLock)
         {
-            noteButton.SetActive(!doLock);
+            if (noteButton != null) noteButton.SetActive(!doLock);
         }
+
         public void AddNote(string noteName, List<string> contents)
         {
-            if (!notes.ContainsKey(noteName))
+            if (!notes.TryGetValue(noteName, out List<string> existing))
             {
-                notes.Add(noteName, contents);
+                existing = new List<string>();
+                notes.Add(noteName, existing);
             }
-            else
-            {
-                notes[noteName].AddRange(contents);
-            }
+            existing.AddRange(contents);
             StartCoroutine(HighlightNoteButton());
-            saveManager.SaveData("notes", data:notes);
+            Save();
         }
-        public void RemoveNote(string noteName, string contents)
+
+        public void RemoveNote(string noteName, string content)
         {
-            if (!notes.TryGetValue(noteName, out List<string> noteContents)) return;
-
-            // Remove every matching entry so a duplicated objective cannot survive.
-            noteContents.RemoveAll(note => note == contents);
-            if (noteContents.Count == 0) notes.Remove(noteName);
-
-            saveManager.SaveData("notes", data:notes);
+            if (!notes.TryGetValue(noteName, out List<string> contents)) return;
+            contents.RemoveAll(note => note == content);
+            if (contents.Count == 0) notes.Remove(noteName);
+            Save();
         }
+
+        public void ViewNotes()
+        {
+            if (notePanel == null) return;
+            notePanel.SetActive(true);
+            Transform content = notePanel.transform.Find("Scroll/Viewport/Content");
+            if (content == null) return;
+            foreach (Transform child in content) Destroy(child.gameObject);
+            foreach (var entry in notes)
+            {
+                GameObject title = Instantiate(noteTitlePrefab, content);
+                title.GetComponent<TMPro.TextMeshProUGUI>().text = entry.Key;
+                foreach (string line in entry.Value)
+                {
+                    GameObject note = Instantiate(noteContentPrefab, content);
+                    note.GetComponent<TMPro.TextMeshProUGUI>().text = line;
+                }
+            }
+        }
+
+        public void HideUI()
+        {
+            if (noteButton != null) noteButton.SetActive(false);
+            if (notePanel != null) notePanel.SetActive(false);
+        }
+
+        public void Clear()
+        {
+            notes.Clear();
+        }
+
+        private void Save()
+        {
+            if (saveManager != null) saveManager.SaveData("notes", data: notes);
+        }
+
         private IEnumerator HighlightNoteButton()
         {
             yield return null;
-        }
-        public void ViewNotes()
-        {
-            notePanel.SetActive(true);
-            Transform content = notePanel.transform.Find("Scroll").Find("Viewport").Find("Content");
-            if(content.childCount > 0)
-            {
-                foreach(Transform child in content.transform)
-                {
-                    Destroy(child.gameObject);
-                }
-            }
-            
-            foreach (var kvp in notes)
-            {
-                GameObject noteTitleItem = Instantiate(noteTitlePrefab, content);
-                noteTitleItem.GetComponent<TMPro.TextMeshProUGUI>().text = kvp.Key;
-                foreach (var this_content in kvp.Value)
-                {
-                    GameObject noteContentItem = Instantiate(noteContentPrefab, content);
-                    noteContentItem.GetComponent<TMPro.TextMeshProUGUI>().text = this_content;
-                }
-            }
         }
     }
 }

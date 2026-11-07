@@ -8,7 +8,7 @@ namespace Investigation
 public class Obj_Staring_People: Utility
     {
         public GameObject player;
-        public GameManager manager;
+        public InvestigationActionExecutor actions;
         public GameObject house_gather;
         Dictionary<GameObject, (GameObject eye, Vector3 originalPos)> people = new Dictionary<GameObject, (GameObject eye, Vector3 originalPos)>();
         [SerializeField] float maxDistance = 0.01f;
@@ -76,17 +76,17 @@ public class Obj_Staring_People: Utility
                     {
                         if(person == closestPerson)
                         {
-                            manager.ChangeCamera(house_gather.transform, 0.1f);
+                            actions.MoveCamera(house_gather.transform, 0.1f);
                         }
                         Destroy(person);
                     }
-                    player.GetComponent<PlayerCTRL>().CanPlayerMove(false);
+                    actions.SetPlayerMovement(false);
                 }
             }
             if(cnt <= 0)
             {
-                manager.ChangeCamera(player.transform, 0.1f);
-                player.GetComponent<PlayerCTRL>().CanPlayerMove(true);
+                actions.MoveCamera(player.transform, 0.1f);
+                actions.SetPlayerMovement(true);
                 Destroy(gameObject);
             }
         }
@@ -108,7 +108,7 @@ public class Obj_Staring_People: Utility
                     closestPerson = person;
                 }
             }
-            manager.ChangeCamera(closestPerson.transform, 0.1f);
+            actions.MoveCamera(closestPerson.transform, 0.1f);
             doRun = true;
         }
     }

@@ -1,7 +1,6 @@
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
-using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using UnityEngine.AddressableAssets;
 using UnityEngine.ResourceManagement.AsyncOperations;
@@ -10,22 +9,13 @@ namespace Investigation
 {
 public class InteractionObj_WitchMother: InteractionObj
     {
-        PlayerCTRL playerCTRL;
-        InteractionCTRL interactManager;
         bool amIInteracting = false;
         bool haveWarned = false;
         float walkingSpeed = 1.5f;
         bool isPlayerInside = false;
         
-        override protected void Starter()
-        {
-            playerCTRL = GameObject.FindFirstObjectByType<PlayerCTRL>();
-            interactManager = GameObject.FindFirstObjectByType<InteractionCTRL>();
-        }
         override public void CheckState()
         {
-            if(playerCTRL==null) playerCTRL = GameObject.FindFirstObjectByType<PlayerCTRL>();
-            if(interactManager==null) interactManager = GameObject.FindFirstObjectByType<InteractionCTRL>();
             int original_state = state;
             base.CheckState();
             //print(state);
@@ -36,7 +26,7 @@ public class InteractionObj_WitchMother: InteractionObj
             }
             else if(state==1 || state == 2)
             {
-                if (playerCTRL.isHiding)
+                if (playerController.isHiding)
                 {
                     state = 2;
                 }
@@ -44,7 +34,7 @@ public class InteractionObj_WitchMother: InteractionObj
             }
             else if (state ==3)
             {
-                gameManager.TryGetProgress("possessedWitchsCloth", out object possessed);
+                progressManager.TryGet("possessedWitchsCloth", out object possessed);
                 bool isPossessed = possessed switch
                 {
                     bool b => b,
@@ -61,10 +51,10 @@ public class InteractionObj_WitchMother: InteractionObj
                 gameObject.GetComponent<BoxCollider2D>().size = new Vector2(0.4f, 1f);
                 gameObject.transform.GetChild(0).GetComponent<BoxCollider2D>().enabled=false;
             }
-            gameManager.AddProgress(obj_name + "state", state);
+            actionExecutor.SetProgress(obj_name + "state", state);
             if(amIInteracting && original_state != state && !(state==1 && !haveWarned))
             {
-                interactManager.ForceInteraction(obj_name);
+                actionExecutor.ForceInteraction(obj_name);
             }
         }
         override public string StartInteraction()
@@ -93,29 +83,9 @@ public class InteractionObj_WitchMother: InteractionObj
                         break;
                     case "Accepted":
                         // 여자 애니메이션
-                        interactManager.Effects(
-                            new JObject
-                            {
-                                ["type"]="variation",
-                                ["target"]="Map1/Dream_Trigger",
-                                ["parameters"]=new JArray{1}
-                            }
-                        );
-                        interactManager.Effects(
-                            new JObject
-                            {
-                                ["type"]="variation",
-                                ["target"]="Map1/Player",
-                                ["parameters"]=new JArray{3}
-                            }
-                        );
-                        interactManager.Effects(
-                            new JObject
-                            {
-                                ["type"]="thought",
-                                ["thought"]="여자가 왼쪽에 있는 집으로 들어갔다."
-                            }
-                        );
+                        actionExecutor.SetVariation("Map1/Dream_Trigger", new List<string> { "1" });
+                        actionExecutor.SetVariation("Map1/Player", new List<string> { "3" });
+                        actionExecutor.ShowThought("여자가 왼쪽에 있는 집으로 들어갔다.");
                         state=6;
                         StartCoroutine(WalkingMotionTemp());
                         break;
@@ -125,19 +95,13 @@ public class InteractionObj_WitchMother: InteractionObj
                         gameObject.transform.GetChild(0).GetComponent<BoxCollider2D>().enabled=false;
                         
                         bool clothObtained = false;
-                        if(gameManager.TryGetProgress("TrashCanClothObtained", out object result))
+                        if(progressManager.TryGet("TrashCanClothObtained", out object result))
                         {
                             if((bool)result) clothObtained = true;
                         }
                         if (clothObtained)
                         {
-                            interactManager.Effects(
-                                new JObject
-                                {
-                                    ["type"]="thought",
-                                    ["thought"]="아까 쓰레기통에서 주운 옷이 이 여자의 딸의 것일지도 모르겠다."
-                                }
-                            );
+                            actionExecutor.ShowThought("아까 쓰레기통에서 주운 옷이 이 여자의 딸의 것일지도 모르겠다.");
                         }
                         break;
                     case "Dispersed":
@@ -153,13 +117,15 @@ public class InteractionObj_WitchMother: InteractionObj
         
         private IEnumerator WalkingMotionTemp()
         {
-            yield return StartCoroutine(MoveSmoothly(interactManager.FindInteractableObj("Map1/House_WitchMother").position, duration:2));
+            InteractionObj house = interactionObjectLookup?.FindInteractionObject("Map1/House_WitchMother");
+            if (house != null)
+                yield return StartCoroutine(MoveSmoothly(house.transform.position, duration:2));
             gameObject.GetComponent<SpriteRenderer>().enabled=false;
             Destroy(gameObject.transform.GetChild(0).gameObject);
         }
         private IEnumerator WalkingMotion()
         {
-            playerCTRL.CanPlayerMove(false);
+            actionExecutor.SetPlayerMovement(false);
 
             var pathHandle =
                 Addressables.LoadAssetAsync<GameObject>("Map1_WitchMotherPathPrefab");
@@ -202,37 +168,22 @@ public class InteractionObj_WitchMother: InteractionObj
             Addressables.Release(pathHandle);
             gameObject.SetActive(false);
 
-            playerCTRL.CanPlayerMove(true);
+            actionExecutor.SetPlayerMovement(true);
         }
         void OnTriggerEnter2D(Collider2D col)
         {
             if (state==1 && col.CompareTag("Player"))
             {
                 isPlayerInside = true;
-                playerCTRL = col.gameObject.GetComponent<PlayerCTRL>();
                 if(!haveWarned)
                 {
-                    interactManager.Effects(
-                        new JObject
-                        {
-                            ["type"]="changeCamera",
-                            ["target"]="Map1/WitchMother",
-                            ["duration"]=1
-                        }
-                    );
-                    interactManager.Effects(
-                        new JObject
-                        {
-                            ["type"]="variation",
-                            ["target"]="Map1/Player",
-                            ["parameters"]=new JArray{4}
-                        }
-                    );
-                    interactionManager.ForceInteraction("Map1/Player");
+                    actionExecutor.MoveCamera(transform, 1f);
+                    actionExecutor.SetVariation("Map1/Player", new List<string> { "4" });
+                    actionExecutor.ForceInteraction("Map1/Player");
                 }
                 else
                 {
-                    interactManager.ForceInteraction("Map1/WitchMother");
+                    actionExecutor.ForceInteraction("Map1/WitchMother");
                 }
             }
         }
@@ -247,19 +198,11 @@ public class InteractionObj_WitchMother: InteractionObj
         {
             if (state==1 && isPlayerInside)
             {
-                if(playerCTRL==null) playerCTRL = FindFirstObjectByType<PlayerCTRL>();
-                if (playerCTRL.isHiding)
+                if (playerController.isHiding)
                 {
                     state=2;
-                    interactManager.ForceInteraction("Map1/WitchMother");
-                    interactManager.Effects(
-                        new JObject
-                        {
-                            ["type"]="changeCamera",
-                            ["target"]="Map1/WitchMother",
-                            ["duration"]=1
-                        }
-                    );
+                    actionExecutor.ForceInteraction("Map1/WitchMother");
+                    actionExecutor.MoveCamera(transform, 1f);
                 }
             }
         }

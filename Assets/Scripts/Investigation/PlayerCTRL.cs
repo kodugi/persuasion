@@ -3,22 +3,20 @@ using UnityEngine.InputSystem;
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
  
 namespace Investigation
 {
     public class PlayerCTRL : Utility
     {
+        public event Action<InteractionObj, bool> InteractionZoneChanged;
         public InputActions inputAction;
         [SerializeField] private float moveSpeed = 5f;
         [SerializeField] private GameObject thoughtObj;
         [SerializeField] GameObject footCollider;
         [SerializeField] AudioClip footstepSound1;
         [SerializeField] AudioClip footstepSound2;
-        AudioSource audioSource;
         bool isFootStepLeft;
-        private InteractionCTRL interactionScript;
+        private InvestigationActionExecutor actionExecutor;
         private Vector2 movementInput;
         Rigidbody2D rigidbody_my;
         bool playerCanMove = true;
@@ -41,10 +39,8 @@ namespace Investigation
         // Start is called once before the first execution of Update after the MonoBehaviour is created
         void Start()
         {
-            interactionScript = GameObject.FindFirstObjectByType<InteractionCTRL>().GetComponent<InteractionCTRL>();
             rigidbody_my = GetComponent<Rigidbody2D>();
             animator_my = GetComponent<Animator>();
-            audioSource = GetComponent<AudioSource>();
         }
         private void OnDestroy()
         {
@@ -76,7 +72,7 @@ namespace Investigation
                 }
             }
 
-            if(!interactionScript.isInteracting && playerCanMove){
+            if(playerCanMove){
                 movementInput = inputAction.Player.Move.ReadValue<Vector2>();
                 rigidbody_my.MovePosition(rigidbody_my.position +new Vector2(movementInput.x, movementInput.y) * Time.deltaTime * moveSpeed);
             }
@@ -96,8 +92,10 @@ namespace Investigation
                 }*/
             }
             gameObject.GetComponent<SpriteRenderer>().sortingOrder = layer_maxBehind+1;
-            if(interactionScript.GetLastQueue() == null) canHide = false;
-            else canHide = gameObject.GetComponent<SpriteRenderer>().sortingOrder <= interactionScript.FindInteractableObj(interactionScript.GetLastQueue()).gameObject.GetComponent<SpriteRenderer>().sortingOrder; // (hidingCnt)>0 && //maxSortingOrder_of_hidingObject >= gameObject.GetComponent<SpriteRenderer>().sortingOrder;
+            InteractionObj lastInteraction = GetLastTouchableInteraction();
+            SpriteRenderer targetRenderer = lastInteraction == null ? null : lastInteraction.GetComponent<SpriteRenderer>();
+            canHide = targetRenderer != null &&
+                gameObject.GetComponent<SpriteRenderer>().sortingOrder <= targetRenderer.sortingOrder;
         }
         public bool AlreadyHiding(GameObject obj)
         {
@@ -114,7 +112,7 @@ namespace Investigation
                     {
                         //nothing
                     }
-                    else interactionScript.QueueInteraction(collision.GetComponent<InteractionObj>().obj_name, true);
+                    else InteractionZoneChanged?.Invoke(collision.GetComponent<InteractionObj>(), true);
                     
                 }
             }
@@ -126,7 +124,7 @@ namespace Investigation
                 layer_consideredObjs.Remove(collision.gameObject);
                 if(collision.GetComponent<InteractionObj>().manuallyTouchable)
                 {
-                    interactionScript.QueueInteraction(collision.GetComponent<InteractionObj>().obj_name, false);
+                    InteractionZoneChanged?.Invoke(collision.GetComponent<InteractionObj>(), false);
                     
                 }
             }
@@ -173,35 +171,50 @@ namespace Investigation
             playerCanMove = canMove;
             //print(canMove);
         }
+        public void DisableInput()
+        {
+            if (inputAction != null) inputAction.Player.Disable();
+        }
+        public void SetPlayerActive(bool active) => gameObject.SetActive(active);
+        public void SetPlayerPosition(Vector3 position) => gameObject.transform.position = position;
+        public Transform GetPlayerTransform() => gameObject.transform;
+        public void SetSpriteVisible(bool visible) => GetComponent<SpriteRenderer>().enabled = visible;
+        public void SetSortingOrder(int sortingOrder) => GetComponent<SpriteRenderer>().sortingOrder = sortingOrder;
+        public Coroutine MovePlayerTo(Vector3 position, float duration = 1f) =>
+            StartCoroutine(MoveSmoothly(position, duration));
+        public Coroutine FadePlayer(bool visible, float delay = 0f, float duration = 0f) =>
+            FadeObject(gameObject, visible, delay, duration, false);
         public void InventoryItemDraggedOn(string itemName)
         {
             switch (itemName)
             {
                 case "Inventory_WitchesCloth":
                     Think("여자아이의 옷을 입었다.");
-                    interactionScript.Effects(
-                        new JObject
-                        {
-                            ["type"] = "progress",
-                            ["key"] = "possessedWitchsCloth",
-                            ["value"] = true
-                        }
-                    );
-                    interactionScript.Effects(
-                        new JObject
-                        {
-                            ["type"] = "item_remove",
-                            ["name"] = "Inventory_WitchesCloth"
-                        }
-                    );
+                    actionExecutor?.SetProgress("possessedWitchsCloth", true);
+                    actionExecutor?.RemoveItem("Inventory_WitchesCloth");
                     break;
             }
         }
-        public void Hide(string id)
+        public void SetActionExecutor(InvestigationActionExecutor executor) => actionExecutor = executor;
+        public void Hide(string id, Transform obstacle = null)
         {
             if(canHide) {
-                if(id=="") id = interactionScript.GetLastQueue();
-                Vector3 obstacleP = interactionScript.FindInteractableObj(id).position;
+                if (string.IsNullOrEmpty(id))
+                {
+                    InteractionObj lastInteraction = GetLastTouchableInteraction();
+                    if (lastInteraction != null)
+                    {
+                        id = lastInteraction.obj_name;
+                        obstacle = lastInteraction.transform;
+                    }
+                }
+                if (obstacle == null) obstacle = FindConsideredInteraction(id)?.transform;
+                if (obstacle == null)
+                {
+                    Think("좀 더 몸을 가려야 숨길 수 있을 것 같다.");
+                    return;
+                }
+                Vector3 obstacleP = obstacle.position;
                 footCollider.GetComponent<BoxCollider2D>().enabled = false;
                 StartCoroutine(MoveSmoothly(new Vector3(obstacleP.x, gameObject.transform.position.y, gameObject.transform.position.z)));
                 isHiding = true;
@@ -213,10 +226,33 @@ namespace Investigation
                 Think("좀 더 몸을 가려야 숨길 수 있을 것 같다.");
             }
         }
+        private InteractionObj GetLastTouchableInteraction()
+        {
+            for (int i = layer_consideredObjs.Count - 1; i >= 0; i--)
+            {
+                GameObject candidate = layer_consideredObjs[i];
+                if (candidate == null) continue;
+                InteractionObj interaction = candidate.GetComponent<InteractionObj>();
+                if (interaction == null || !interaction.manuallyTouchable || AlreadyHiding(candidate)) continue;
+                return interaction;
+            }
+            return null;
+        }
+        private InteractionObj FindConsideredInteraction(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return null;
+            foreach (GameObject candidate in layer_consideredObjs)
+            {
+                if (candidate == null) continue;
+                InteractionObj interaction = candidate.GetComponent<InteractionObj>();
+                if (interaction != null && (interaction.obj_name == id || candidate.name == id)) return interaction;
+            }
+            return null;
+        }
         public void PlayWalkingSound()
         {
-            if(isFootStepLeft) audioSource.PlayOneShot(footstepSound1);
-            else audioSource.PlayOneShot(footstepSound2);
+            if(isFootStepLeft) actionExecutor?.PlaySound(footstepSound1);
+            else actionExecutor?.PlaySound(footstepSound2);
             isFootStepLeft = !isFootStepLeft;
         }
     }

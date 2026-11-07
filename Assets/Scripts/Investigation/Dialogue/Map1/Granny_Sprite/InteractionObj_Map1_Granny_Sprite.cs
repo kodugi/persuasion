@@ -1,7 +1,5 @@
 using UnityEngine;
 using System.Collections.Generic;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 
 namespace Investigation
 {
@@ -9,7 +7,7 @@ public class InteractionObj_Map1_Granny_Sprite: InteractionObj
     {
         override public void CheckState()
         {
-            if(gameManager.TryGetProgress("Map1/Cavestate", out object result))
+            if(progressManager.TryGet("Map1/Cavestate", out object result))
             {
                 int caveState = (int)result;
                 if(caveState == 2) return;

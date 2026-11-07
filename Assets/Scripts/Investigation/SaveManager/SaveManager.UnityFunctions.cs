@@ -21,9 +21,6 @@ public partial class SaveManager : MonoBehaviour
 
         IsQuittingAndResetting = false;
 
-        chiefManager = FindFirstObjectByType<ChiefManager>();
-        gameManager = FindFirstObjectByType<Investigation.GameManager>();
-
         if (_TryLoadData("general",out Dictionary<string, object> loadedData))
         {
             generalSave = (Dictionary<string, object>)NormalizeValue(loadedData ?? new Dictionary<string, object>());

@@ -20,11 +20,12 @@ public partial class SaveManager : MonoBehaviour
         
         if (fileName == "progress")
         {
-            if(chiefManager == null || string.IsNullOrEmpty(chiefManager.inv_Scene_ID)) {
-                Debug.LogError("chiefManager should not be null");
+            if (string.IsNullOrWhiteSpace(progressMapId))
+            {
+                Debug.LogError("Progress map ID has not been configured.");
                 return "";
             }
-            fileName = "progress_"+chiefManager.inv_Scene_ID;
+            fileName = "progress_" + progressMapId;
         }
 
         return Path.Combine(

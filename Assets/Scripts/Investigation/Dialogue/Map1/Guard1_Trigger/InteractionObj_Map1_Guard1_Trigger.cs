@@ -5,11 +5,9 @@ namespace Investigation
 {
 public class InteractionObj_Map1_Guard1_Trigger: InteractionObj
     {
-        private InteractionCTRL interactManager;
         override protected void Starter()
         {
             if(state!=0) Destroy(gameObject);
-            interactManager = GameObject.FindFirstObjectByType<InteractionCTRL>();
         }
         override public void variation(List<string> parameters=null)
         {
@@ -20,7 +18,7 @@ public class InteractionObj_Map1_Guard1_Trigger: InteractionObj
         private void OnTriggerEnter2D(Collider2D collision)
         {
             if (collision.gameObject.CompareTag("Player") && state == 0) {
-                interactManager.ForceInteraction(obj_name);
+                actionExecutor.ForceInteraction(obj_name);
             }
         }
     }

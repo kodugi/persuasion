@@ -1,11 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
-using System.IO;
 using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 using Investigation;
 using System;
 using UnityEngine.SceneManagement;
@@ -25,6 +21,7 @@ public partial class ChiefManager : MonoBehaviour
 
     [SerializeField] private string initialMapId;
     public static ChiefManager Instance { get; private set; }
+    public AudioManager Audio => EnsureAudioManager();
     [SerializeField] GameObject gameOverPanel;
     [SerializeField] AudioClip persuasionEnteringSound;
     [SerializeField] AudioClip introBGM;
@@ -42,17 +39,12 @@ public partial class ChiefManager : MonoBehaviour
     [SerializeField, Range(0f, 1f)] float soundEffectVolume = 0.75f;
     [SerializeField, Range(0f, 1f)] float jumpScareVolume = 1f;
     [SerializeField, Min(0f)] float jumpScareDuration = 3f;
-    AudioSource audioSource;
-    AudioSource bgmAudioSource;
-    AudioSource loopingEffectAudioSource;
-    Coroutine laughterCoroutine;
-    Coroutine jumpScareStopCoroutine;
-    bool audioLockedForJumpScare;
+    AudioManager audioManager;
+    bool audioManagerInitialized;
     bool isReturningToStartScene;
-    string lastBGMId;
-    Investigation.GameManager inv_GameManager;
-    Investigation.PlayerCTRL inv_PlayerCTRL;
     SaveManager saveManager;
+    InvestigationActionExecutor actionExecutor;
+    bool investigationActionsReady;
     public string currScene="";
     public string inv_Scene_ID="";
     public string per_Scene_ID="";
@@ -72,19 +64,27 @@ public partial class ChiefManager : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(gameObject);
 
-        audioSource = GetComponent<AudioSource>();
-        bgmAudioSource = transform.GetChild(0).GetComponent<AudioSource>();
-        ConfigureAudioSource(audioSource, false);
-        ConfigureAudioSource(bgmAudioSource, true);
-
-        loopingEffectAudioSource = gameObject.AddComponent<AudioSource>();
-        ConfigureAudioSource(loopingEffectAudioSource, true);
-        loopingEffectAudioSource.playOnAwake = false;
+        EnsureAudioManager();
 
         saveManager = GetComponent<SaveManager>();
         //currScene = "Start";
         //temporary
         currScene = "Investigation";
+    }
+    private AudioManager EnsureAudioManager()
+    {
+        if (audioManager == null) audioManager = GetComponent<AudioManager>();
+        if (audioManager == null) audioManager = gameObject.AddComponent<AudioManager>();
+        if (!audioManagerInitialized)
+        {
+            audioManager.Initialize(
+                GetComponent<AudioSource>(), transform.GetChild(0).GetComponent<AudioSource>(),
+                introBGM, map1_MainBGM, dream_MainBGM, guardBGM, jumpScareSound, gameOverSound,
+                laughterSounds, soulPlaceSound, eyeSound, bigEyeSound, glitchSound,
+                soundEffectVolume, jumpScareVolume, jumpScareDuration);
+            audioManagerInitialized = true;
+        }
+        return audioManager;
     }
     void Start()
     {
@@ -119,9 +119,20 @@ public partial class ChiefManager : MonoBehaviour
     {
         TempSkipCheckerOnUpdate();
     }
+    void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.Slash)) ReturnToStartScene();
+    }
+    private void OnApplicationQuit()
+    {
+        if (currScene != "Investigation" || SaveManager.IsQuittingAndResetting ||
+            !investigationActionsReady || actionExecutor == null) return;
+        actionExecutor.SavePosition("Player", actionExecutor.GetPlayerPosition());
+    }
     void LoadScene(object id)
     {
         print("LoadScene: "+id);
+        investigationActionsReady = false;
         if (id is string sceneName)
         {
             currScene = sceneName;
@@ -146,33 +157,29 @@ public partial class ChiefManager : MonoBehaviour
     {
         
     }
-    IEnumerator ExitSceneCoroutine(bool saveProgress=true)
+    IEnumerator ExitSceneCoroutine()
     {
         string sourceInvestigationId = inv_Scene_ID;
 
-        //if(saveProgress) inv_GameManager.SaveProgress();
         switch (currScene)
         {
             case "Investigation":
-                if (inv_GameManager != null)
+                if (investigationActionsReady && actionExecutor != null)
                 {
-                    yield return inv_GameManager.FadeScreen(true);
-                    inv_GameManager.inputAction?.Player.Disable();
+                    yield return actionExecutor.FadeScreen(true);
+                    actionExecutor.DisableInventoryInput();
                 }
-                if (inv_PlayerCTRL != null)
+                if (investigationActionsReady && actionExecutor != null)
                 {
-                    inv_PlayerCTRL.inputAction?.Player.Disable();
-                    invSceneLastPos = inv_PlayerCTRL.gameObject.transform.position;
+                    actionExecutor.DisablePlayerInput();
+                    invSceneLastPos = actionExecutor.GetPlayerPosition();
 
                     if (!string.IsNullOrEmpty(sourceInvestigationId))
                     {
-                        inv_GameManager.SaveCharacterPosition(
-                            "Player",
-                            (Vector3)invSceneLastPos
-                        );
+                        actionExecutor.SavePosition("Player", (Vector3)invSceneLastPos);
                     }
                 }
-                else Debug.LogWarning("PlayerCTRL not detected");
+                else Debug.LogWarning("Investigation action owners were not initialized.");
                 
                 break;
         }
@@ -198,7 +205,7 @@ public partial class ChiefManager : MonoBehaviour
     IEnumerator StartInvestigationScene(string id="", bool preservePlayerPosition = true)
     {
         //print("1:"+autoInteractOnReturntoInv);
-        yield return StartCoroutine(ExitSceneCoroutine(false));
+        yield return StartCoroutine(ExitSceneCoroutine());
         if (!preservePlayerPosition) invSceneLastPos = null;
         if(id=="") id= return_Inv_Scene_ID;
         //temp
@@ -214,20 +221,9 @@ public partial class ChiefManager : MonoBehaviour
 
         //print("3:"+autoInteractOnReturntoInv);
         yield return null;
-        ResetAudioAfterGameOver(false);
-
-        inv_GameManager = GameObject.FindFirstObjectByType<GameManager>();
-        inv_PlayerCTRL = GameObject.FindFirstObjectByType<PlayerCTRL>();
-
-        if (inv_GameManager == null || inv_PlayerCTRL == null)
-        {
-            Debug.LogError(
-                "[ChiefManager] Investigation scene managers were not ready after loading."
-            );
-            yield break;
-        }
-
-        inv_GameManager.FadeScreen(false);
+        actionExecutor?.ResetAudioAfterGameOver(false);
+        yield return new WaitUntil(() => investigationActionsReady && actionExecutor != null);
+        actionExecutor.FadeScreen(false);
 
         yield return new WaitUntil(() => FindFirstObjectByType<InteractionObj>() != null);
 
@@ -237,12 +233,12 @@ public partial class ChiefManager : MonoBehaviour
 
         if(invSceneLastPos != null) {
             //print(invSceneLastPos);
-            inv_PlayerCTRL.gameObject.transform.position = (Vector3)invSceneLastPos;
+            actionExecutor.SetPlayerPosition((Vector3)invSceneLastPos);
         }
         //print("7:"+autoInteractOnReturntoInv);
         if (!string.IsNullOrEmpty(autoInteractOnReturntoInv))
         {
-            inv_GameManager.ForceInteract(autoInteractOnReturntoInv);
+            actionExecutor.ForceInteraction(autoInteractOnReturntoInv);
         }
 
 
@@ -270,7 +266,7 @@ public partial class ChiefManager : MonoBehaviour
     IEnumerator StartPersuasionScene(string id, string returnInvestigationScene)
     {
         string sourceInvestigationId = inv_Scene_ID;
-        yield return StartCoroutine(ExitSceneCoroutine(true));
+        yield return StartCoroutine(ExitSceneCoroutine());
         return_Inv_Scene_ID = string.IsNullOrEmpty(returnInvestigationScene)
             ? sourceInvestigationId
             : returnInvestigationScene;
@@ -288,8 +284,8 @@ public partial class ChiefManager : MonoBehaviour
 
         inv_Scene_ID = "";
         per_Scene_ID = id;
-        PlayBGM(IsDreamPersuasion(id) ? DreamBGMId : MainBGMId);
-        audioSource.PlayOneShot(persuasionEnteringSound);
+        actionExecutor?.PlayBGM(IsDreamPersuasion(id) ? DreamBGMId : MainBGMId);
+        actionExecutor?.PlaySound(persuasionEnteringSound);
 
         //temp
         Debug.LogWarning("UniconTempCodeisRemaining");
@@ -308,7 +304,7 @@ public partial class ChiefManager : MonoBehaviour
     }
     IEnumerator Inv_GameOverScene(string reason)
     {
-        inv_PlayerCTRL.gameObject.SetActive(false);
+        actionExecutor?.SetPlayerActive(false);
         GameObject _gameOverPanel = Instantiate(gameOverPanel, GameObject.Find("Canvas").transform);
         _gameOverPanel.transform.GetChild(1).GetComponent<TMPro.TextMeshProUGUI>().text = reason;
         _gameOverPanel.transform.Find("ReplayButton").GetComponent<Button>().onClick.AddListener(()=>RestartGame());
@@ -319,9 +315,9 @@ public partial class ChiefManager : MonoBehaviour
     public void RestartGame()
     {
         print("시간 내에 숨지 못해서 죽은 경우");
-        inv_GameManager.AddProgress("Map1/Cavestate", 0);
-        inv_GameManager.AddProgress("Map1/House_Gatheringstate", 3);
-        inv_PlayerCTRL.gameObject.transform.position=new Vector3(-1.68f,22.12f);
+        actionExecutor?.SetProgress("Map1/Cavestate", 0);
+        actionExecutor?.SetProgress("Map1/House_Gatheringstate", 3);
+        actionExecutor?.SetPlayerPosition(new Vector3(-1.68f,22.12f));
         autoInteractOnReturntoInv="Map1/House_Gathering";
 
         //currScene = "Start";
@@ -344,100 +340,25 @@ public partial class ChiefManager : MonoBehaviour
 
     IEnumerator ReturnToStartSceneCoroutine()
     {
-        yield return StartCoroutine(ExitSceneCoroutine(true));
+        yield return StartCoroutine(ExitSceneCoroutine());
 
         // This object also owns the persistent SaveManager and audio sources. Remove it
         // before showing the start screen so a later game starts with fresh managers.
-        ResetAudioAfterGameOver(false);
-        bgmAudioSource.Stop();
-        bgmAudioSource.resource = null;
-        lastBGMId = null;
+        actionExecutor?.ResetAudioAfterGameOver(false);
+        actionExecutor?.StopBGM();
         currScene = "Start";
 
         Destroy(gameObject);
         SceneManager.LoadScene("StartScene");
     }
 
-    public void PlayBGM(string id, float maximumDuration = -1f)
+    public void SetActionExecutor(InvestigationActionExecutor executor)
     {
-        if (audioLockedForJumpScare && id != JumpScareSoundId)
-        {
-            return;
-        }
-
-        switch (id)
-        {
-            case JumpScareSoundId:
-                PlayJumpScare(maximumDuration);
-                return;
-            case GameOverSoundId:
-                PlayLoopingEffect(gameOverSound);
-                return;
-            case LaughterSoundId:
-                PlayLaughterLoop();
-                return;
-            case SoulPlaceSoundId:
-                PlayOneShot(soulPlaceSound);
-                return;
-            case EyeSoundId:
-                PlayOneShot(eyeSound);
-                return;
-            case BigEyeSoundId:
-                PlayOneShot(bigEyeSound);
-                return;
-            case GlitchSoundId:
-                PlayOneShot(glitchSound);
-                return;
-        }
-
-        AudioClip clip=null;
-        print(id);
-        switch(id){
-            case IntroBGMId:
-                clip = introBGM;
-                break;
-            case MainBGMId:
-                clip = map1_MainBGM;
-                break;
-            case DreamBGMId:
-                clip = dream_MainBGM;
-                break;
-            case "Guard":
-                clip = guardBGM;
-                break;
-        }
-        if(clip==null){
-            Debug.LogError("no clip for sound id: " + id);
-            return;
-        }
-
-        StopOngoingEffects();
-        lastBGMId = id;
-        bgmAudioSource.loop = true;
-        bgmAudioSource.volume = 1f;
-        if(clip == bgmAudioSource.resource && bgmAudioSource.isPlaying) return;
-        bgmAudioSource.resource = clip;
-        bgmAudioSource.Play();
+        actionExecutor = executor;
+        investigationActionsReady = executor != null;
     }
-
-    private void PlayInvestigationBGM(string investigationId)
-    {
-        switch (investigationId)
-        {
-            case "Map1_Intro":
-                PlayBGM(IntroBGMId);
-                break;
-            case "Map_Dream":
-            case "Dream":
-                PlayBGM(DreamBGMId);
-                break;
-            default:
-                // Map1, the part between the intro and village, the village maps,
-                // Map_House, and the post-dream return all use the main track.
-                PlayBGM(MainBGMId);
-                break;
-        }
-    }
+    public void PlayBGM(string id, float maximumDuration = -1f) => actionExecutor?.PlayBGM(id, maximumDuration);
+    public void ResetAudioAfterGameOver(bool resumeBGM = true) => actionExecutor?.ResetAudioAfterGameOver(resumeBGM);
 
     private static bool IsDreamPersuasion(string persuasionId)
     {
@@ -446,170 +367,6 @@ public partial class ChiefManager : MonoBehaviour
                 persuasionId.StartsWith("Dream", StringComparison.Ordinal));
     }
 
-    public void ResetAudioAfterGameOver(bool resumeBGM = true)
-    {
-        audioLockedForJumpScare = false;
 
-        if (jumpScareStopCoroutine != null)
-        {
-            StopCoroutine(jumpScareStopCoroutine);
-            jumpScareStopCoroutine = null;
-        }
-
-        StopOngoingEffects();
-        audioSource.Stop();
-        audioSource.resource = null;
-        audioSource.volume = soundEffectVolume;
-
-        if (resumeBGM && !string.IsNullOrEmpty(lastBGMId))
-        {
-            string bgmId = lastBGMId;
-            lastBGMId = null;
-            PlayBGM(bgmId);
-        }
-    }
-
-    private void PlayOneShot(AudioClip clip)
-    {
-        if (clip == null)
-        {
-            Debug.LogWarning("ChiefManager sound effect clip is missing.", this);
-            return;
-        }
-
-        audioSource.PlayOneShot(clip, soundEffectVolume);
-    }
-
-    private void PlayLoopingEffect(AudioClip clip)
-    {
-        if (clip == null)
-        {
-            Debug.LogWarning("ChiefManager looping sound effect clip is missing.", this);
-            return;
-        }
-
-        StopLaughterLoop();
-        if (loopingEffectAudioSource.resource == clip && loopingEffectAudioSource.isPlaying)
-        {
-            return;
-        }
-
-        loopingEffectAudioSource.Stop();
-        loopingEffectAudioSource.resource = clip;
-        loopingEffectAudioSource.loop = true;
-        loopingEffectAudioSource.volume = soundEffectVolume;
-        loopingEffectAudioSource.Play();
-    }
-
-    private void PlayLaughterLoop()
-    {
-        if (laughterCoroutine != null)
-        {
-            return;
-        }
-
-        AudioClip[] availableLaughterSounds = laughterSounds == null
-            ? Array.Empty<AudioClip>()
-            : laughterSounds.Where(clip => clip != null).ToArray();
-        if (availableLaughterSounds.Length == 0)
-        {
-            Debug.LogWarning("ChiefManager laughter clips are missing.", this);
-            return;
-        }
-
-        loopingEffectAudioSource.Stop();
-        loopingEffectAudioSource.loop = false;
-        laughterCoroutine = StartCoroutine(PlayLaughterLoopCore(availableLaughterSounds));
-    }
-
-    private IEnumerator PlayLaughterLoopCore(AudioClip[] clips)
-    {
-        int clipIndex = 0;
-        while (!audioLockedForJumpScare)
-        {
-            AudioClip clip = clips[clipIndex];
-            loopingEffectAudioSource.resource = clip;
-            loopingEffectAudioSource.volume = soundEffectVolume;
-            loopingEffectAudioSource.Play();
-            yield return new WaitForSeconds(clip.length);
-            clipIndex = (clipIndex + 1) % clips.Length;
-        }
-
-        laughterCoroutine = null;
-    }
-
-    private void StopLaughterLoop()
-    {
-        if (laughterCoroutine != null)
-        {
-            StopCoroutine(laughterCoroutine);
-            laughterCoroutine = null;
-        }
-    }
-
-    private void StopOngoingEffects()
-    {
-        StopLaughterLoop();
-        if (loopingEffectAudioSource != null)
-        {
-            loopingEffectAudioSource.Stop();
-            loopingEffectAudioSource.resource = null;
-        }
-    }
-
-    private void PlayJumpScare(float maximumDuration)
-    {
-        if (jumpScareSound == null)
-        {
-            Debug.LogWarning("ChiefManager jump-scare clip is missing.", this);
-            return;
-        }
-
-        StopLaughterLoop();
-        AudioSource[] allAudioSources = FindObjectsByType<AudioSource>(
-            FindObjectsInactive.Include,
-            FindObjectsSortMode.None);
-        foreach (AudioSource source in allAudioSources)
-        {
-            source.Stop();
-        }
-
-        audioLockedForJumpScare = true;
-        audioSource.resource = jumpScareSound;
-        audioSource.loop = false;
-        audioSource.volume = jumpScareVolume;
-        audioSource.Play();
-
-        float requestedDuration = maximumDuration > 0f ? maximumDuration : jumpScareDuration;
-        float playbackDuration = requestedDuration > 0f
-            ? Mathf.Min(requestedDuration, jumpScareSound.length)
-            : jumpScareSound.length;
-        jumpScareStopCoroutine = StartCoroutine(StopJumpScareAfter(playbackDuration));
-    }
-
-    private IEnumerator StopJumpScareAfter(float delay)
-    {
-        if (delay > 0f)
-        {
-            yield return new WaitForSeconds(delay);
-        }
-
-        audioSource.Stop();
-        audioSource.resource = null;
-        audioSource.volume = soundEffectVolume;
-        jumpScareStopCoroutine = null;
-    }
-
-    private static void ConfigureAudioSource(AudioSource source, bool loop)
-    {
-        if (source == null)
-        {
-            return;
-        }
-
-        source.playOnAwake = false;
-        source.loop = loop;
-        source.spatialBlend = 0f;
-    }
 
 }

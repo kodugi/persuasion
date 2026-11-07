@@ -1,7 +1,6 @@
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
-using Newtonsoft.Json.Linq;
 using UnityEngine.AddressableAssets;
 using UnityEngine.ResourceManagement.AsyncOperations;
 
@@ -9,13 +8,6 @@ namespace Investigation
 {
 public class InteractionObj_Map1_GuideToCave: InteractionObj
     {
-        private InteractionCTRL interactManager;
-        private PlayerCTRL playerCTRL;
-        override protected void Starter()
-        {
-            interactManager = GameObject.FindFirstObjectByType<InteractionCTRL>();
-            playerCTRL = GameObject.FindFirstObjectByType<PlayerCTRL>();
-        }
         override public void CheckState()
         {
             base.CheckState();
@@ -52,24 +44,9 @@ public class InteractionObj_Map1_GuideToCave: InteractionObj
         private float distanceFromPlayerCriteria = 10f;
         private IEnumerator WalkingMotion()
         {
-            interactManager.Effects(
-                new JObject
-                {
-                    ["type"] = "thought",
-                    ["thought"] = "누군가 밖으로 나온다. 숨어있어야 한다!"
-                }
-            );
-
-            interactManager.Effects(
-                new JObject
-                {
-                    ["type"] = "variation",
-                    ["target"] = "Map1/House_Gathering",
-                    ["parameters"] = new JArray { "OpenDoor" }
-                }
-            );
-
-            playerCTRL.CanPlayerMove(false);
+            actionExecutor.ShowThought("누군가 밖으로 나온다. 숨어있어야 한다!");
+            actionExecutor.SetVariation("Map1/House_Gathering", new List<string> { "OpenDoor" });
+            actionExecutor.SetPlayerMovement(false);
 
             var spriteRenderer = GetComponent<SpriteRenderer>();
             spriteRenderer.enabled = true;
@@ -77,14 +54,7 @@ public class InteractionObj_Map1_GuideToCave: InteractionObj
 
             yield return new WaitForSeconds(0.5f);
 
-            interactManager.Effects(
-                new JObject
-                {
-                    ["type"] = "variation",
-                    ["target"] = "Map1/House_Gathering",
-                    ["parameters"] = new JArray { "CloseDoor" }
-                }
-            );
+            actionExecutor.SetVariation("Map1/House_Gathering", new List<string> { "CloseDoor" });
 
             // -------------------------
             // GuideToCavePathPrefab 로드
@@ -138,7 +108,7 @@ public class InteractionObj_Map1_GuideToCave: InteractionObj
                 while (Vector3.Distance(transform.position,targetP) > 0.1f)
                 {
                     float modifier = 1f;
-                    if (Vector3.Distance(transform.position,playerCTRL.transform.position) > distanceFromPlayerCriteria)
+                    if (Vector3.Distance(transform.position,playerController.transform.position) > distanceFromPlayerCriteria)
                     {
                         modifier = sprintOutOfSight;
                     }
@@ -213,17 +183,10 @@ public class InteractionObj_Map1_GuideToCave: InteractionObj
             spriteRenderer.sortingOrder = -1;
             spriteRenderer.enabled = false;
 
-            interactManager.Effects(
-                new JObject
-                {
-                    ["type"]= "variation",
-                    ["target"]= "Map1/Player",
-                    ["parameters"]= new JArray { 1 }
-                }
-            );
-            interactManager.ForceInteraction("Map1/Player");
+            actionExecutor.SetVariation("Map1/Player", new List<string> { "1" });
+            actionExecutor.ForceInteraction("Map1/Player");
 
-            playerCTRL.CanPlayerMove(true);
+            actionExecutor.SetPlayerMovement(true);
         }
 
         private IEnumerator ReleaseFootprintAfterDelay(GameObject footprint, float delay)
