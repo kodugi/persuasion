@@ -10,11 +10,14 @@ using Investigation;
 // Utilities
 public partial class SaveManager : MonoBehaviour
 {
+    private static string GetSaveDirectoryPath() =>
+        Path.Combine(Application.persistentDataPath, "SaveData");
+
     private string PathGen(string fileName)
     {
         if(savePath == null)
         {
-            savePath = Path.Combine(Application.persistentDataPath,"SaveData");
+            savePath = GetSaveDirectoryPath();
         }
         Directory.CreateDirectory(savePath);
         

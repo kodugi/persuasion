@@ -69,6 +69,7 @@ public partial class SaveManager : MonoBehaviour
         {
             Debug.Log("[SaveManager] InitializeEverything()");
 
+            _ResetAllSaveData();
             generalSave["noteLock"] = false;
 
             SaveData("general", data:generalSave);

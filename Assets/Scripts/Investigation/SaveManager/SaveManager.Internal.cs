@@ -63,20 +63,18 @@ public partial class SaveManager : MonoBehaviour
     private static void _ResetAllSaveData()
     {
         SaveManager instance = Instance;
-        if (instance == null)
+        if (instance != null)
         {
-            Debug.LogWarning("[SaveManager] Cannot reset: instance is missing.");
-            return;
+            // Clear active owner caches through the executor before deleting files.
+            instance.actionExecutor?.ClearOwnerDataForSaveReset();
+            instance.generalSave.Clear();
         }
 
-        // The reset must clear active owner caches as well as persisted files.
-        // Keep that cross-owner request routed through the executor.
-        instance.actionExecutor?.ClearOwnerDataForSaveReset();
-
-        instance.generalSave.Clear();
-
-        if (string.IsNullOrEmpty(instance.savePath) ||
-            !Directory.Exists(instance.savePath))
+        // The start screen can request a reset before a SaveManager exists.
+        string directory = instance != null && !string.IsNullOrEmpty(instance.savePath)
+            ? instance.savePath
+            : GetSaveDirectoryPath();
+        if (!Directory.Exists(directory))
         {
             Debug.Log("[SaveManager] No save directory to clear.");
             return;
@@ -85,9 +83,9 @@ public partial class SaveManager : MonoBehaviour
         try
         {
             foreach (string path in Directory.EnumerateFiles(
-                        instance.savePath, "*.json", SearchOption.TopDirectoryOnly))
+                        directory, "*.json", SearchOption.TopDirectoryOnly))
             {
-                _DeleteSaveFile(Path.GetFileNameWithoutExtension(path));
+                _DeleteSaveFile(path);
             }
         }
         catch (Exception exception)
@@ -99,9 +97,9 @@ public partial class SaveManager : MonoBehaviour
         Debug.Log("[SaveManager] Successfully Reset");
     }
 
-    private static void _DeleteSaveFile(string fileName)
+    private static void _DeleteSaveFile(string path)
     {
-        string path = Instance.PathGen(fileName);
+        string fileName = Path.GetFileNameWithoutExtension(path);
 
         if (!File.Exists(path))
         {
