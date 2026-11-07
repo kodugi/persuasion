@@ -64,12 +64,10 @@ public class InteractionObj_Map1_Houses: InteractionObj_Hidable
                 switch (parameter)
                 {
                     case "faceOn":
-                        OpenDoor();
-                        faceImg.SetActive(true);
+                        SetFaceVisible(true);
                         break;
                     case "faceOff":
-                        CloseDoor();
-                        faceImg.SetActive(false);
+                        SetFaceVisible(false);
                         break;
                     case "firstTalkDone":
                         state = 1;
@@ -104,6 +102,12 @@ public class InteractionObj_Map1_Houses: InteractionObj_Hidable
         public void CloseDoor()
         {
             
+        }
+        protected void SetFaceVisible(bool visible)
+        {
+            if (visible) OpenDoor();
+            else CloseDoor();
+            if (faceImg != null) faceImg.SetActive(visible);
         }
     }
 }

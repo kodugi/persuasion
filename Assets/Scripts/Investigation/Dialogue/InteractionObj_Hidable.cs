@@ -33,10 +33,7 @@ public class InteractionObj_Hidable: InteractionObj
         }
         override public string StartInteraction()
         {
-            if (progressManager != null)
-            {
-                CheckState();
-            }
+            base.StartInteraction();
             if(isHidingMode) return "Map1/Hidable";
             else return obj_name;
         }

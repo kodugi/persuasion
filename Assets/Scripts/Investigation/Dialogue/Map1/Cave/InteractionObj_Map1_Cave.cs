@@ -10,8 +10,10 @@ namespace Investigation
         bool canEndQuestioning = false;
         override protected void Starter()
         {
+            base.Starter();
             isHidingMode = false;
             manuallyTouchable = true;
+            SetFaceVisible(state == 2);
         }
         override public void CheckState()
         {
@@ -23,13 +25,12 @@ namespace Investigation
                     break;
                 case 2: 
                     manuallyTouchable = true;
-                    variation(new List<string>(){"faceOn"});
+                    SetFaceVisible(true);
                     break;
                 case 3: 
                     manuallyTouchable = true;
                     break;
             }
-            base.CheckState();
         }
         override public void variation(List<string> parameters = null)
         {

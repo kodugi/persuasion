@@ -25,8 +25,9 @@ public class InteractionObj : Utility
             }
             set
             {
-                if(_state != value) SetImage(value);
+                if (_state == value) return;
                 _state = value;
+                SetImage(value);
             }
         }
         protected ProgressManager progressManager;
@@ -66,28 +67,13 @@ public class InteractionObj : Utility
         }
         virtual public void CheckState()
         {
-            /*
-            if(check_name == "")
-            {
-                check_name = obj_name;
-            }*/
-            string check_name = obj_name;
-            int original_state = state;
-            if (progressManager != null && progressManager.TryGet(check_name + "state", out object result))
-            {
-                state = Convert.ToInt32(result);
-                //dbg+="yes, "+state;
-            }
-            else
-            {
-                state = 0;
-                //dbg+="no";
-            }
-            if(original_state != state)
-            {
-                SetImage(state);
-            }
-            //print(dbg);
+            state = ReadSavedState();
+        }
+        protected int ReadSavedState()
+        {
+            return progressManager != null && progressManager.TryGet(obj_name + "state", out object result)
+                ? Convert.ToInt32(result)
+                : 0;
         }
         virtual protected void Starter()
         {
@@ -120,12 +106,9 @@ public class InteractionObj : Utility
         virtual public void SetImage(int stateI)
         {
             if(images == null) return;
-            foreach(var handle in handles)
-            {
-                if(handle.IsValid()) Addressables.Release(handle);
-            }
+            ClearHandles(handles);
             //if (!string.IsNullOrEmpty(obj.image)) 
-            if(images.Count > stateI)
+            if(stateI >= 0 && images.Count > stateI)
             {
                 //print(images[stateI]);
                 SetSpriteImage<SpriteRenderer>(gameObject, images[stateI], handles);

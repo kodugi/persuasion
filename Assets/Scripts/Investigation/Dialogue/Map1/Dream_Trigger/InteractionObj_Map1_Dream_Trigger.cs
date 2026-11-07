@@ -8,13 +8,17 @@ public class InteractionObj_Map1_Dream_Trigger: InteractionObj
         override public void CheckState()
         {
             base.CheckState();
+            UpdateCollider();
+        }
+        private void UpdateCollider()
+        {
             GetComponent<BoxCollider2D>().enabled = state==1;
         }
         override public void variation(List<string> parameters=null)
         {
             state = int.Parse(parameters[0]);
             base.variation();
-            CheckState();
+            UpdateCollider();
         }
         private void OnTriggerEnter2D(Collider2D collision)
         {

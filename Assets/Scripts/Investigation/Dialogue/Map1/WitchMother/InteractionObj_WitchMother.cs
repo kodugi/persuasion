@@ -17,22 +17,13 @@ public class InteractionObj_WitchMother: InteractionObj
         override public void CheckState()
         {
             int original_state = state;
-            base.CheckState();
-            //print(state);
-            if (state==0)
+            int savedState = ReadSavedState();
+            int nextState = savedState;
+            if (savedState == 1 || savedState == 2)
             {
-                gameObject.transform.GetChild(0).GetComponent<BoxCollider2D>().enabled=false;
-                return;
+                nextState = playerController.isHiding ? 2 : 1;
             }
-            else if(state==1 || state == 2)
-            {
-                if (playerController.isHiding)
-                {
-                    state = 2;
-                }
-                else state=1;
-            }
-            else if (state ==3)
+            else if (savedState == 3)
             {
                 progressManager.TryGet("possessedWitchsCloth", out object possessed);
                 bool isPossessed = possessed switch
@@ -41,17 +32,20 @@ public class InteractionObj_WitchMother: InteractionObj
                     JValue j => j.Value<bool>(),
                     _ => false
                 };
-                if (isPossessed)
-                {
-                    state = 4;
-                }
+                if (isPossessed) nextState = 4;
+            }
+            state = nextState;
+            if (state==0)
+            {
+                gameObject.transform.GetChild(0).GetComponent<BoxCollider2D>().enabled=false;
+                return;
             }
             if (state >= 3)
             {
                 gameObject.GetComponent<BoxCollider2D>().size = new Vector2(0.4f, 1f);
                 gameObject.transform.GetChild(0).GetComponent<BoxCollider2D>().enabled=false;
             }
-            actionExecutor.SetProgress(obj_name + "state", state);
+            if (state != savedState) actionExecutor.SetProgress(obj_name + "state", state);
             if(amIInteracting && original_state != state && !(state==1 && !haveWarned))
             {
                 actionExecutor.ForceInteraction(obj_name);
