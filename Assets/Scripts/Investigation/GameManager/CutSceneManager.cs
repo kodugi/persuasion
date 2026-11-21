@@ -37,7 +37,8 @@ namespace Investigation
             get{
                 if(_staringPeople == null)
                 {
-                    _staringPeople = FindFirstObjectByType<Obj_Staring_People>().gameObject;
+                    Obj_Staring_People people = FindFirstObjectByType<Obj_Staring_People>();
+                    if (people != null) _staringPeople = people.gameObject;
                 }
                 return _staringPeople;
             }
@@ -57,9 +58,14 @@ namespace Investigation
             switch (title)
             {
                 case "PeopleRunningAfterReceivingPen":
-                    staringPeople.GetComponent<Obj_Staring_People>().StartRunning();
-                    yield return new WaitForSeconds(10f);
-                    Destroy(staringPeople);
+                    GameObject runningPeople = staringPeople;
+                    if (runningPeople != null)
+                    {
+                        runningPeople.GetComponent<Obj_Staring_People>().StartRunning();
+                        yield return new WaitForSeconds(10f);
+                        // The people can finish walking and destroy their root before the timeout.
+                        if (runningPeople != null) Destroy(runningPeople);
+                    }
                     if(staringPeopleHandle.IsValid()) Addressables.Release(staringPeopleHandle);
                     break;
 

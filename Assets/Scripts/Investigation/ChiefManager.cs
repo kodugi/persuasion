@@ -164,6 +164,8 @@ public partial class ChiefManager : MonoBehaviour
         switch (currScene)
         {
             case "Investigation":
+                // The bootstrap scene has no loaded map and cannot supply a return position.
+                if (string.IsNullOrEmpty(sourceInvestigationId)) break;
                 if (investigationActionsReady && actionExecutor != null)
                 {
                     yield return actionExecutor.FadeScreen(true);
