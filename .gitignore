@@ -105,3 +105,7 @@ InitTestScene*.unity*
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
 .idea/.idea.persuasion/.idea/encodings.xml
+
+# Local regression tests
+/Assets/Tests/
+/Assets/Tests.meta
