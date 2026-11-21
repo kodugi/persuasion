@@ -187,6 +187,7 @@ namespace Investigation
                     actions.SetPlayerMovement(false);
                     yield return FadeScreen(true);
                     actions.SetPlayerPosition(new Vector3(-1, 11.8f, actions.GetPlayerPosition().z));
+                    actions.SetCurrentMapPart("MainRoad");
                     yield return new WaitForSeconds(1f);
                     yield return FadeScreen(false);
                     //playerCTRL.CanPlayerMove(true);

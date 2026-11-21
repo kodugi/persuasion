@@ -320,6 +320,7 @@ public partial class ChiefManager : MonoBehaviour
         actionExecutor?.SetProgress("Map1/Cavestate", 0);
         actionExecutor?.SetProgress("Map1/House_Gatheringstate", 3);
         actionExecutor?.SetPlayerPosition(new Vector3(-1.68f,22.12f));
+        actionExecutor?.SetCurrentMapPart("Fire");
         autoInteractOnReturntoInv="Map1/House_Gathering";
 
         //currScene = "Start";
