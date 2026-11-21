@@ -8,7 +8,7 @@
         "y": -0.12
       },
       "size": {
-        "x": 10,
+        "x": 1000,
         "y": 1000
       },
       "colliderShape": "box",
@@ -202,6 +202,303 @@
       "manually_touchable": false
     },
     {
+      "title": "Map1/Barrier1",
+      "position": {
+        "x": -6.8,
+        "y": 15
+      },
+      "size": {
+        "x": 1,
+        "y": 70
+      },
+      "colliderShape": "box",
+      "colliderSize": {
+        "x": 1,
+        "y": 1
+      },
+      "colliderOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerSize": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "hideCriteria": 0,
+      "sortingOrder": 0,
+      "image": [],
+      "script": "",
+      "manually_touchable": false
+    },
+    {
+      "title": "Map1/Barrier2",
+      "position": {
+        "x": 5.2,
+        "y": -1
+      },
+      "size": {
+        "x": 1,
+        "y": 40
+      },
+      "colliderShape": "box",
+      "colliderSize": {
+        "x": 1,
+        "y": 1
+      },
+      "colliderOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerSize": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "hideCriteria": 0,
+      "sortingOrder": 0,
+      "image": [],
+      "script": "",
+      "manually_touchable": false
+    },
+    {
+      "title": "Map1/Barrier3",
+      "position": {
+        "x": -0.8,
+        "y": 18.5
+      },
+      "size": {
+        "x": 12,
+        "y": 1
+      },
+      "colliderShape": "box",
+      "colliderSize": {
+        "x": 1,
+        "y": 1
+      },
+      "colliderOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerSize": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "hideCriteria": 0,
+      "sortingOrder": 0,
+      "image": [],
+      "script": "",
+      "manually_touchable": false
+    },
+    {
+      "title": "Map1/Barrier4",
+      "position": {
+        "x": 28.5,
+        "y": 21.3
+      },
+      "size": {
+        "x": 53,
+        "y": 1
+      },
+      "colliderShape": "box",
+      "colliderSize": {
+        "x": 1,
+        "y": 1
+      },
+      "colliderOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerSize": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "hideCriteria": 0,
+      "sortingOrder": 0,
+      "image": [],
+      "script": "",
+      "manually_touchable": false
+    },
+    {
+      "title": "Map1/Barrier5",
+      "position": {
+        "x": 15.4,
+        "y": 27.5
+      },
+      "size": {
+        "x": 1,
+        "y": 13
+      },
+      "colliderShape": "box",
+      "colliderSize": {
+        "x": 1,
+        "y": 1
+      },
+      "colliderOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerSize": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "hideCriteria": 0,
+      "sortingOrder": 0,
+      "image": [],
+      "script": "",
+      "manually_touchable": false
+    },
+    {
+      "title": "Map1/Barrier6",
+      "position": {
+        "x": 30,
+        "y": 8.2
+      },
+      "size": {
+        "x": 50,
+        "y": 1
+      },
+      "colliderShape": "box",
+      "colliderSize": {
+        "x": 1,
+        "y": 1
+      },
+      "colliderOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerSize": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "hideCriteria": 0,
+      "sortingOrder": 0,
+      "image": [],
+      "script": "",
+      "manually_touchable": false
+    },
+    {
+      "title": "Map1/Barrier7",
+      "position": {
+        "x": 25.1,
+        "y": 14.8
+      },
+      "size": {
+        "x": 1,
+        "y": 13
+      },
+      "colliderShape": "box",
+      "colliderSize": {
+        "x": 1,
+        "y": 1
+      },
+      "colliderOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerSize": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "hideCriteria": 0,
+      "sortingOrder": 0,
+      "image": [],
+      "script": "",
+      "manually_touchable": false
+    },
+    {
+      "title": "Map1/Barrier8",
+      "position": {
+        "x": 2.2,
+        "y": 26.2
+      },
+      "size": {
+        "x": 1,
+        "y": 15
+      },
+      "colliderShape": "box",
+      "colliderSize": {
+        "x": 1,
+        "y": 1
+      },
+      "colliderOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerSize": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "hideCriteria": 0,
+      "sortingOrder": 0,
+      "image": [],
+      "script": "",
+      "manually_touchable": false
+    },
+    {
+      "title": "Map1/Barrier9",
+      "position": {
+        "x": -25,
+        "y": 18.8
+      },
+      "size": {
+        "x": 36.25,
+        "y": 1
+      },
+      "colliderShape": "box",
+      "colliderSize": {
+        "x": 1,
+        "y": 1
+      },
+      "colliderOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerSize": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "hideCriteria": 0,
+      "sortingOrder": 0,
+      "image": [],
+      "script": "",
+      "manually_touchable": false
+    },
+    {
       "title": "Map1/Dream_Trigger",
       "position": {
         "x": -22.64,
@@ -232,6 +529,468 @@
       "sortingOrder": 0,
       "image": [],
       "script": "InteractionObj_Map1_Dream_Trigger",
+      "manually_touchable": false
+    },
+    {
+      "title": "Map1/Gate_CrazyMother",
+      "position": {
+        "x": -4.9,
+        "y": 18.25
+      },
+      "size": {
+        "x": 3,
+        "y": 0.5
+      },
+      "colliderShape": "box",
+      "colliderSize": {
+        "x": 1,
+        "y": 1
+      },
+      "colliderOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerSize": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "hideCriteria": 0,
+      "sortingOrder": 0,
+      "image": [],
+      "script": "",
+      "manually_touchable": false
+    },
+    {
+      "title": "Map1/Gate_Fire",
+      "position": {
+        "x": 2.45,
+        "y": 26
+      },
+      "size": {
+        "x": 1,
+        "y": 2.05
+      },
+      "colliderShape": "box",
+      "colliderSize": {
+        "x": 1,
+        "y": 1
+      },
+      "colliderOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerSize": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "hideCriteria": 0,
+      "sortingOrder": 0,
+      "image": [],
+      "script": "",
+      "manually_touchable": false
+    },
+    {
+      "title": "Map1/Gate_Fire",
+      "position": {
+        "x": -0.7,
+        "y": 18.25
+      },
+      "size": {
+        "x": 2.1,
+        "y": 0.5
+      },
+      "colliderShape": "box",
+      "colliderSize": {
+        "x": 1,
+        "y": 1
+      },
+      "colliderOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerSize": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "hideCriteria": 0,
+      "sortingOrder": 0,
+      "image": [],
+      "script": "",
+      "manually_touchable": false
+    },
+    {
+      "title": "Map1/Gate_MainRoad",
+      "position": {
+        "x": 5.45,
+        "y": 13.6
+      },
+      "size": {
+        "x": 1,
+        "y": 2.05
+      },
+      "colliderShape": "box",
+      "colliderSize": {
+        "x": 1,
+        "y": 1
+      },
+      "colliderOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerSize": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "hideCriteria": 0,
+      "sortingOrder": 0,
+      "image": [],
+      "script": "",
+      "manually_touchable": false
+    },
+    {
+      "title": "Map1/Gate_MainRoad",
+      "position": {
+        "x": -0.7,
+        "y": 19.25
+      },
+      "size": {
+        "x": 2.1,
+        "y": 0.5
+      },
+      "colliderShape": "box",
+      "colliderSize": {
+        "x": 1,
+        "y": 1
+      },
+      "colliderOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerSize": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "hideCriteria": 0,
+      "sortingOrder": 0,
+      "image": [],
+      "script": "",
+      "manually_touchable": false
+    },
+    {
+      "title": "Map1/Gate_MainRoad",
+      "position": {
+        "x": -8.3,
+        "y": 19.55
+      },
+      "size": {
+        "x": 2.05,
+        "y": 0.5
+      },
+      "colliderShape": "box",
+      "colliderSize": {
+        "x": 1,
+        "y": 1
+      },
+      "colliderOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerSize": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "hideCriteria": 0,
+      "sortingOrder": 0,
+      "image": [],
+      "script": "",
+      "manually_touchable": false
+    },
+    {
+      "title": "Map1/Gate_Pond",
+      "position": {
+        "x": 19.2,
+        "y": 21.05
+      },
+      "size": {
+        "x": 3.5,
+        "y": 0.5
+      },
+      "colliderShape": "box",
+      "colliderSize": {
+        "x": 1,
+        "y": 1
+      },
+      "colliderOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerSize": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "hideCriteria": 0,
+      "sortingOrder": 0,
+      "image": [],
+      "script": "",
+      "manually_touchable": false
+    },
+    {
+      "title": "Map1/Gate_RightRoad",
+      "position": {
+        "x": 4.95,
+        "y": 13.6
+      },
+      "size": {
+        "x": 1,
+        "y": 2.05
+      },
+      "colliderShape": "box",
+      "colliderSize": {
+        "x": 1,
+        "y": 1
+      },
+      "colliderOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerSize": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "hideCriteria": 0,
+      "sortingOrder": 0,
+      "image": [],
+      "script": "",
+      "manually_touchable": false
+    },
+    {
+      "title": "Map1/Gate_RightRoad",
+      "position": {
+        "x": 8.4,
+        "y": 22.05
+      },
+      "size": {
+        "x": 1.55,
+        "y": 0.5
+      },
+      "colliderShape": "box",
+      "colliderSize": {
+        "x": 1,
+        "y": 1
+      },
+      "colliderOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerSize": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "hideCriteria": 0,
+      "sortingOrder": 0,
+      "image": [],
+      "script": "",
+      "manually_touchable": false
+    },
+    {
+      "title": "Map1/Gate_RightRoad",
+      "position": {
+        "x": 20.8,
+        "y": 22.05
+      },
+      "size": {
+        "x": 2.85,
+        "y": 0.5
+      },
+      "colliderShape": "box",
+      "colliderSize": {
+        "x": 1,
+        "y": 1
+      },
+      "colliderOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerSize": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "hideCriteria": 0,
+      "sortingOrder": 0,
+      "image": [],
+      "script": "",
+      "manually_touchable": false
+    },
+    {
+      "title": "Map1/Gate_TearDown",
+      "position": {
+        "x": 8.1,
+        "y": 21.05
+      },
+      "size": {
+        "x": 1.65,
+        "y": 0.5
+      },
+      "colliderShape": "box",
+      "colliderSize": {
+        "x": 1,
+        "y": 1
+      },
+      "colliderOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerSize": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "hideCriteria": 0,
+      "sortingOrder": 0,
+      "image": [],
+      "script": "",
+      "manually_touchable": false
+    },
+    {
+      "title": "Map1/Gate_TearDown",
+      "position": {
+        "x": 1.95,
+        "y": 26
+      },
+      "size": {
+        "x": 1,
+        "y": 2.05
+      },
+      "colliderShape": "box",
+      "colliderSize": {
+        "x": 1,
+        "y": 1
+      },
+      "colliderOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerSize": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "hideCriteria": 0,
+      "sortingOrder": 0,
+      "image": [],
+      "script": "",
+      "manually_touchable": false
+    },
+    {
+      "title": "Map1/Gate_WestRoad",
+      "position": {
+        "x": -10.9,
+        "y": 19.55
+      },
+      "size": {
+        "x": 1.85,
+        "y": 0.5
+      },
+      "colliderShape": "box",
+      "colliderSize": {
+        "x": 1,
+        "y": 1
+      },
+      "colliderOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerSize": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "hideCriteria": 0,
+      "sortingOrder": 0,
+      "image": [],
+      "script": "",
+      "manually_touchable": false
+    },
+    {
+      "title": "Map1/Gate_WestRoad",
+      "position": {
+        "x": -12.1,
+        "y": 18.55
+      },
+      "size": {
+        "x": 1.9,
+        "y": 0.5
+      },
+      "colliderShape": "box",
+      "colliderSize": {
+        "x": 1,
+        "y": 1
+      },
+      "colliderOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerSize": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "hideCriteria": 0,
+      "sortingOrder": 0,
+      "image": [],
+      "script": "",
       "manually_touchable": false
     },
     {
@@ -298,6 +1057,468 @@
       "sortingOrder": 0,
       "image": [],
       "script": "InteractionObj_Map1_Player",
+      "manually_touchable": false
+    },
+    {
+      "title": "Map1/Point_CrazyMother_MainRoad",
+      "position": {
+        "x": -8.3,
+        "y": 20.05
+      },
+      "size": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "colliderShape": "box",
+      "colliderSize": {
+        "x": 1,
+        "y": 1
+      },
+      "colliderOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerSize": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "hideCriteria": 0,
+      "sortingOrder": 0,
+      "image": [],
+      "script": "",
+      "manually_touchable": false
+    },
+    {
+      "title": "Map1/Point_CrazyMother_WestRoad",
+      "position": {
+        "x": -10.9,
+        "y": 20.05
+      },
+      "size": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "colliderShape": "box",
+      "colliderSize": {
+        "x": 1,
+        "y": 1
+      },
+      "colliderOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerSize": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "hideCriteria": 0,
+      "sortingOrder": 0,
+      "image": [],
+      "script": "",
+      "manually_touchable": false
+    },
+    {
+      "title": "Map1/Point_Fire_MainRoad",
+      "position": {
+        "x": -0.7,
+        "y": 19.75
+      },
+      "size": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "colliderShape": "box",
+      "colliderSize": {
+        "x": 1,
+        "y": 1
+      },
+      "colliderOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerSize": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "hideCriteria": 0,
+      "sortingOrder": 0,
+      "image": [],
+      "script": "",
+      "manually_touchable": false
+    },
+    {
+      "title": "Map1/Point_Fire_TearDown",
+      "position": {
+        "x": 1,
+        "y": 26
+      },
+      "size": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "colliderShape": "box",
+      "colliderSize": {
+        "x": 1,
+        "y": 1
+      },
+      "colliderOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerSize": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "hideCriteria": 0,
+      "sortingOrder": 0,
+      "image": [],
+      "script": "",
+      "manually_touchable": false
+    },
+    {
+      "title": "Map1/Point_MainRoad_CrazyMother",
+      "position": {
+        "x": -4.9,
+        "y": 17.25
+      },
+      "size": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "colliderShape": "box",
+      "colliderSize": {
+        "x": 1,
+        "y": 1
+      },
+      "colliderOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerSize": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "hideCriteria": 0,
+      "sortingOrder": 0,
+      "image": [],
+      "script": "",
+      "manually_touchable": false
+    },
+    {
+      "title": "Map1/Point_MainRoad_Fire",
+      "position": {
+        "x": -0.7,
+        "y": 17.25
+      },
+      "size": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "colliderShape": "box",
+      "colliderSize": {
+        "x": 1,
+        "y": 1
+      },
+      "colliderOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerSize": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "hideCriteria": 0,
+      "sortingOrder": 0,
+      "image": [],
+      "script": "",
+      "manually_touchable": false
+    },
+    {
+      "title": "Map1/Point_MainRoad_RightRoad",
+      "position": {
+        "x": 4,
+        "y": 13.6
+      },
+      "size": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "colliderShape": "box",
+      "colliderSize": {
+        "x": 1,
+        "y": 1
+      },
+      "colliderOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerSize": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "hideCriteria": 0,
+      "sortingOrder": 0,
+      "image": [],
+      "script": "",
+      "manually_touchable": false
+    },
+    {
+      "title": "Map1/Point_Pond_RightRoad",
+      "position": {
+        "x": 20.8,
+        "y": 22.55
+      },
+      "size": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "colliderShape": "box",
+      "colliderSize": {
+        "x": 1,
+        "y": 1
+      },
+      "colliderOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerSize": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "hideCriteria": 0,
+      "sortingOrder": 0,
+      "image": [],
+      "script": "",
+      "manually_touchable": false
+    },
+    {
+      "title": "Map1/Point_RightRoad_MainRoad",
+      "position": {
+        "x": 6.5,
+        "y": 13.6
+      },
+      "size": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "colliderShape": "box",
+      "colliderSize": {
+        "x": 1,
+        "y": 1
+      },
+      "colliderOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerSize": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "hideCriteria": 0,
+      "sortingOrder": 0,
+      "image": [],
+      "script": "",
+      "manually_touchable": false
+    },
+    {
+      "title": "Map1/Point_RightRoad_Pond",
+      "position": {
+        "x": 19.2,
+        "y": 20.25
+      },
+      "size": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "colliderShape": "box",
+      "colliderSize": {
+        "x": 1,
+        "y": 1
+      },
+      "colliderOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerSize": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "hideCriteria": 0,
+      "sortingOrder": 0,
+      "image": [],
+      "script": "",
+      "manually_touchable": false
+    },
+    {
+      "title": "Map1/Point_RightRoad_TearDown",
+      "position": {
+        "x": 8.1,
+        "y": 20.25
+      },
+      "size": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "colliderShape": "box",
+      "colliderSize": {
+        "x": 1,
+        "y": 1
+      },
+      "colliderOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerSize": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "hideCriteria": 0,
+      "sortingOrder": 0,
+      "image": [],
+      "script": "",
+      "manually_touchable": false
+    },
+    {
+      "title": "Map1/Point_TearDown_Fire",
+      "position": {
+        "x": 3.5,
+        "y": 26
+      },
+      "size": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "colliderShape": "box",
+      "colliderSize": {
+        "x": 1,
+        "y": 1
+      },
+      "colliderOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerSize": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "hideCriteria": 0,
+      "sortingOrder": 0,
+      "image": [],
+      "script": "",
+      "manually_touchable": false
+    },
+    {
+      "title": "Map1/Point_TearDown_RightRoad",
+      "position": {
+        "x": 8.4,
+        "y": 22.55
+      },
+      "size": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "colliderShape": "box",
+      "colliderSize": {
+        "x": 1,
+        "y": 1
+      },
+      "colliderOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerSize": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "hideCriteria": 0,
+      "sortingOrder": 0,
+      "image": [],
+      "script": "",
+      "manually_touchable": false
+    },
+    {
+      "title": "Map1/Point_WestRoad_CrazyMother",
+      "position": {
+        "x": -12.1,
+        "y": 17.55
+      },
+      "size": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "colliderShape": "box",
+      "colliderSize": {
+        "x": 1,
+        "y": 1
+      },
+      "colliderOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerSize": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "hideCriteria": 0,
+      "sortingOrder": 0,
+      "image": [],
+      "script": "",
       "manually_touchable": false
     },
     {
@@ -439,12 +1660,12 @@
     {
       "title": "Map1/WitchMotherBlocker",
       "position": {
-        "x": -17.85,
-        "y": 27.71
+        "x": -24.8,
+        "y": 33.62
       },
       "size": {
-        "x": 6,
-        "y": 6
+        "x": 26.64,
+        "y": 19
       },
       "colliderShape": "box",
       "colliderSize": {
@@ -5536,41 +6757,6 @@
       "manually_touchable": false
     },
     {
-      "title": "Map1/Granny_Sprite",
-      "position": {
-        "x": 44,
-        "y": -1.6
-      },
-      "size": {
-        "x": 1,
-        "y": 1
-      },
-      "colliderShape": "box",
-      "colliderSize": {
-        "x": 0,
-        "y": 0
-      },
-      "colliderOffset": {
-        "x": 0,
-        "y": 0
-      },
-      "triggerSize": {
-        "x": 0,
-        "y": 0
-      },
-      "triggerOffset": {
-        "x": 0,
-        "y": 0
-      },
-      "hideCriteria": 0,
-      "sortingOrder": 3,
-      "image": [
-        "Granny1"
-      ],
-      "script": "InteractionObj_Map1_Granny_Sprite",
-      "manually_touchable": false
-    },
-    {
       "title": "Map1/Beehive",
       "position": {
         "x": -21.42,
@@ -5617,7 +6803,7 @@
       },
       "colliderShape": "box",
       "colliderSize": {
-        "x": 1.2,
+        "x": 0.5,
         "y": 0.2
       },
       "colliderOffset": {
@@ -6308,8 +7494,8 @@
     {
       "title": "Map1/Guard1",
       "position": {
-        "x": -5,
-        "y": 10
+        "x": -3,
+        "y": 6.6
       },
       "size": {
         "x": 1,
@@ -8038,6 +9224,41 @@
       "manually_touchable": false
     },
     {
+      "title": "Map1/Granny_Sprite",
+      "position": {
+        "x": 44,
+        "y": -1.6
+      },
+      "size": {
+        "x": 1,
+        "y": 1
+      },
+      "colliderShape": "box",
+      "colliderSize": {
+        "x": 0,
+        "y": 0
+      },
+      "colliderOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerSize": {
+        "x": 0,
+        "y": 0
+      },
+      "triggerOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "hideCriteria": 0,
+      "sortingOrder": 31,
+      "image": [
+        "Granny1"
+      ],
+      "script": "InteractionObj_Map1_Granny_Sprite",
+      "manually_touchable": false
+    },
+    {
       "title": "Map1/Cave_Back",
       "position": {
         "x": 50.11,
@@ -8065,7 +9286,7 @@
         "y": 0
       },
       "hideCriteria": 0,
-      "sortingOrder": 30,
+      "sortingOrder": 40,
       "image": [
         "cave_back"
       ],

@@ -99,13 +99,42 @@ namespace Investigation
                     if (mapId == "Map_House") instance.GetComponent<SpriteRenderer>().color = Color.black;
                     continue;
                 }
+                string objectName = mapObject.title.Substring(mapObject.title.IndexOf('/') + 1);
+                bool isGate = objectName.StartsWith("Gate_", StringComparison.Ordinal);
+                if (isGate)
+                {
+                    instance.tag = "MapGate";
+                }
+                else if (objectName.StartsWith("Point_", StringComparison.Ordinal))
+                {
+                    instance.tag = "MapGatePoint";
+                    foreach (Collider2D collider in instance.GetComponentsInChildren<Collider2D>(true))
+                    {
+                        collider.enabled = false;
+                        Destroy(collider);
+                    }
+                    continue;
+                }
 
                 BoxCollider2D trigger = instance.GetComponent<BoxCollider2D>();
-                trigger.size = ToVector2(mapObject.triggerSize);
-                trigger.offset = ToVector2(mapObject.triggerOffset);
+                if (isGate)
+                {
+                    trigger.isTrigger = true;
+                    bool hasTriggerSize = mapObject.triggerSize.x > 0f && mapObject.triggerSize.y > 0f;
+                    Vector2 gateSize = ToVector2(hasTriggerSize ? mapObject.triggerSize : mapObject.colliderSize);
+                    trigger.size = gateSize.x > 0f && gateSize.y > 0f ? gateSize : Vector2.one;
+                    trigger.offset = ToVector2(hasTriggerSize ? mapObject.triggerOffset : mapObject.colliderOffset);
+                }
+                else
+                {
+                    trigger.size = ToVector2(mapObject.triggerSize);
+                    trigger.offset = ToVector2(mapObject.triggerOffset);
+                }
 
-                if (Mathf.Abs(mapObject.colliderSize.x) + Mathf.Abs(mapObject.colliderSize.y) > 0.00001f &&
-                    mapObject.colliderShape == "box")
+                bool hasPhysicalCollider = !isGate &&
+                    Mathf.Abs(mapObject.colliderSize.x) + Mathf.Abs(mapObject.colliderSize.y) > 0.00001f &&
+                    mapObject.colliderShape == "box";
+                if (hasPhysicalCollider)
                 {
                     GameObject physicalCollider = new GameObject("Collider");
                     physicalCollider.transform.SetParent(instance.transform);
@@ -126,12 +155,25 @@ namespace Investigation
                 else if (!string.IsNullOrEmpty(mapObject.script))
                 {
                     Type type = Type.GetType("Investigation." + mapObject.script);
-                    if (type != null) instance.AddComponent(type);
-                    else Debug.LogWarning("Script not found: Investigation." + mapObject.script);
+                    if (type == null || type.IsAbstract || !typeof(InteractionObj).IsAssignableFrom(type))
+                    {
+                        Debug.LogError("Cannot initialize map '" + mapId + "': object '" + mapObject.title +
+                            "' references an invalid InteractionObj script: Investigation." + mapObject.script, this);
+                        Destroy(instance);
+                        yield break;
+                    }
+                    instance.AddComponent(type);
                 }
                 else instance.AddComponent<InteractionObj>();
 
                 InteractionObj interaction = instance.GetComponent<InteractionObj>();
+                if (interaction == null)
+                {
+                    Debug.LogError("Cannot initialize map '" + mapId + "': failed to add an InteractionObj to '" +
+                        mapObject.title + "' (script: '" + mapObject.script + "').", this);
+                    Destroy(instance);
+                    yield break;
+                }
                 interaction.state = -1;
                 interaction.hideCriteria = mapObject.hideCriteria;
                 interaction.manuallyTouchable = mapObject.manually_touchable;
@@ -141,14 +183,15 @@ namespace Investigation
                     instance.GetComponent<SpriteRenderer>().sortingOrder = -200;
                     instance.GetComponent<SpriteRenderer>().enabled = false;
                 }
-                if (Mathf.Abs(mapObject.colliderSize.x) + Mathf.Abs(mapObject.colliderSize.y) > 0.00001f &&
-                    mapObject.colliderShape == "box" && footCollider != null)
+                if (hasPhysicalCollider && footCollider != null)
                 {
                     interaction.hideCriteria = mapObject.colliderOffset.y - mapObject.colliderSize.y / 2f -
                                                footCollider.offset.y - footCollider.size.y / 2f;
                 }
                 interaction.Initialize(progress, actions, interactions, player);
             }
+
+            InitializeMapPart(mapId, parent);
 
             string automaticInteraction = null;
             bool dialogueOnly = false;
@@ -185,6 +228,30 @@ namespace Investigation
                 yield return null;
                 actions.ForceInteraction(automaticInteraction);
             }
+        }
+
+        private void InitializeMapPart(string mapId, Transform mapObjects)
+        {
+            if (progress.TryLoadMapPart(out string savedMapPart))
+            {
+                actions.SetCurrentMapPart(savedMapPart);
+                return;
+            }
+            string prefix = mapId + "/Origin_";
+            string initialMapPart = null;
+            foreach (Transform mapObject in mapObjects)
+            {
+                if (!mapObject.name.StartsWith(prefix, StringComparison.Ordinal) || mapObject.name.Length == prefix.Length)
+                    continue;
+                if (initialMapPart != null)
+                {
+                    Debug.LogWarning("Multiple map part origins found for " + mapId + ". Use a single " + prefix + "(name) object.", this);
+                    actions.SetCurrentMapPart(null);
+                    return;
+                }
+                initialMapPart = mapObject.name.Substring(prefix.Length);
+            }
+            actions.SetCurrentMapPart(initialMapPart);
         }
 
         private static Vector2 ToVector2(Vector2D value) => new Vector2(value.x, value.y);

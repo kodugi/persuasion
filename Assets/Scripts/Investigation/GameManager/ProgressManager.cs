@@ -11,6 +11,7 @@ namespace Investigation
         private readonly Func<object, object> normalize;
         private readonly Dictionary<string, object> values = new Dictionary<string, object>();
         private const string PositionsKey = "positions";
+        private const string MapPartKey = "currentMapPart";
         public bool IsLoaded { get; private set; }
 
         public ProgressManager(SaveManager saveManager, Func<object, object> normalize)
@@ -49,6 +50,19 @@ namespace Investigation
         public bool TryGet(string key, out object value) => values.TryGetValue(key, out value);
         public void Save() { if (saveManager != null) saveManager.SaveData("progress", data: values); }
         public void Clear() => values.Clear();
+
+        public bool TryLoadMapPart(out string mapPartID)
+        {
+            mapPartID = values.TryGetValue(MapPartKey, out object value) ? value as string : null;
+            return !string.IsNullOrWhiteSpace(mapPartID);
+        }
+
+        public void SavePlayerLocation(string mapPartID, Vector3 position)
+        {
+            if (string.IsNullOrWhiteSpace(mapPartID)) return;
+            values[MapPartKey] = mapPartID;
+            SavePosition("Player", position);
+        }
 
         public void SavePosition(string characterID, Vector3 position)
         {

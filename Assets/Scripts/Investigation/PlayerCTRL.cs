@@ -15,6 +15,9 @@ namespace Investigation
         [SerializeField] GameObject footCollider;
         [SerializeField] AudioClip footstepSound1;
         [SerializeField] AudioClip footstepSound2;
+        private string currentMapPart;
+        public string CurrentMapPart => currentMapPart;
+        public bool CanMove => playerCanMove;
         bool isFootStepLeft;
         private InvestigationActionExecutor actionExecutor;
         private Vector2 movementInput;
@@ -103,18 +106,27 @@ namespace Investigation
         }
         private void OnTriggerEnter2D(Collider2D collision)
         {
-            if (collision.gameObject.CompareTag("Inv_Interactable"))
+            switch (collision.gameObject.tag)
             {
-                layer_consideredObjs.Add(collision.gameObject);
-                if(collision.GetComponent<InteractionObj>().manuallyTouchable)
-                {
-                    if(AlreadyHiding(collision.gameObject))
+                case "Inv_Interactable":
+                    layer_consideredObjs.Add(collision.gameObject);
+                    if(collision.GetComponent<InteractionObj>().manuallyTouchable)
                     {
-                        //nothing
+                        if(AlreadyHiding(collision.gameObject))
+                        {
+                            //nothing
+                        }
+                        else InteractionZoneChanged?.Invoke(collision.GetComponent<InteractionObj>(), true);
+
                     }
-                    else InteractionZoneChanged?.Invoke(collision.GetComponent<InteractionObj>(), true);
-                    
-                }
+                    break;
+                case "MapGate":
+                    if (collision.gameObject.name.Length > 5){
+                        string objName = collision.gameObject.name;
+                        actionExecutor?.MoveMap(objName.Substring(objName.IndexOf('_')+1)); //Map1/Gate_(name)
+                    }
+                    else Debug.LogWarning("MapGate has no destination ID: " + collision.gameObject.name, collision);
+                    break;
             }
         }
         private void OnTriggerExit2D(Collider2D collision)
@@ -177,6 +189,7 @@ namespace Investigation
         }
         public void SetPlayerActive(bool active) => gameObject.SetActive(active);
         public void SetPlayerPosition(Vector3 position) => gameObject.transform.position = position;
+        public void SetCurrentMapPart(string mapPartID) => currentMapPart = mapPartID;
         public Transform GetPlayerTransform() => gameObject.transform;
         public void SetSpriteVisible(bool visible) => GetComponent<SpriteRenderer>().enabled = visible;
         public void SetSortingOrder(int sortingOrder) => GetComponent<SpriteRenderer>().sortingOrder = sortingOrder;

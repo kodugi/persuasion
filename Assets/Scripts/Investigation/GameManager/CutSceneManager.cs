@@ -18,6 +18,8 @@ namespace Investigation
         private InvestigationActionExecutor actions;
         private InteractionCTRL interactions;
         private CinemachineImpulseSource impulseSource;
+        public bool IsMovingMap { get; private set; }
+        private bool screenHiderFading;
 
         public void Configure(GameObject hider, GameObject reddener, GameObject peoplePrefab, GameObject timer,
             ProgressManager progress, InvestigationActionExecutor executor,
@@ -233,17 +235,61 @@ namespace Investigation
                     break;
             }
         }
+        public void MoveMap(Vector3 destination, string destinationMapPartID, bool restoreMovement)
+        {
+            if (IsMovingMap) return;
+            if (screenHider == null)
+            {
+                Debug.LogWarning("MoveMap requires a screen hider.", this);
+                return;
+            }
+            IsMovingMap = true;
+            StartCoroutine(MoveMapCoroutine(destination, destinationMapPartID, restoreMovement));
+        }
+
+        private IEnumerator MoveMapCoroutine(Vector3 destination, string destinationMapPartID, bool restoreMovement)
+        {
+            actions.SetPlayerMovement(false);
+            try
+            {
+                yield return actions.FadeScreen(true);
+                actions.SetPlayerPosition(destination);
+                actions.SetCurrentMapPart(destinationMapPartID);
+                yield return actions.FadeScreen(false);
+            }
+            finally
+            {
+                actions.SetPlayerMovement(restoreMovement);
+                IsMovingMap = false;
+            }
+        }
+
         public Coroutine FadeScreen(bool fadeIn, float delay=0f, float duration=1f, GameObject obj=null, float lowOpacity = 0f, float highOpacity = 1f)
         {
             return StartCoroutine(FadeScreenCoroutine(fadeIn, delay, duration, obj, lowOpacity, highOpacity));
         }
-        IEnumerator FadeScreenCoroutine(bool fadeIn, float delay, float duration, GameObject obj, float lowOpacity, float highOpacity){
-            if(obj==null) obj = screenHider;
-            
-            obj.SetActive(true);
-            //if(fadeIn) obj.SetActive(true);
-            yield return FadeObject(obj,fadeIn,delay, duration, false, lowOpacity, highOpacity);
-            if(!fadeIn) obj.SetActive(false);
+        IEnumerator FadeScreenCoroutine(bool fadeIn, float delay, float duration, GameObject obj, float lowOpacity, float highOpacity)
+        {
+            if (obj == null) obj = screenHider;
+            bool usesScreenHider = obj == screenHider;
+            if (usesScreenHider)
+            {
+                // A gate can be entered while ChiefManager is still revealing the scene.
+                // Cancelling that fade would leave its waiting coroutine suspended.
+                while (screenHiderFading) yield return null;
+                screenHiderFading = true;
+            }
+            try
+            {
+                if (!fadeIn && !obj.activeSelf) yield break;
+                obj.SetActive(true);
+                yield return FadeObject(obj, fadeIn, delay, duration, false, lowOpacity, highOpacity);
+                if (!fadeIn) obj.SetActive(false);
+            }
+            finally
+            {
+                if (usesScreenHider) screenHiderFading = false;
+            }
         }
     }
 }

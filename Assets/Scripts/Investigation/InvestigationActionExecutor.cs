@@ -94,6 +94,12 @@ namespace Investigation
         public bool IsPlayerHiding() => player != null && player.isHiding;
         public void SetPlayerActive(bool active) => player?.SetPlayerActive(active);
         public void SetPlayerPosition(Vector3 position) => player?.SetPlayerPosition(position);
+        public void SetCurrentMapPart(string mapPartID)
+        {
+            if (player == null) return;
+            player.SetCurrentMapPart(mapPartID);
+            progress?.SavePlayerLocation(mapPartID, player.transform.position);
+        }
         public void SetPlayerSpriteVisible(bool visible) => player?.SetSpriteVisible(visible);
         public void SetPlayerSortingOrder(int sortingOrder) => player?.SetSortingOrder(sortingOrder);
         public Coroutine MovePlayerTo(Vector3 position, float duration = 1f) => player?.MovePlayerTo(position, duration);
@@ -255,6 +261,27 @@ namespace Investigation
         {
             Transform target = interactions == null ? null : interactions.FindInteractableObj(id);
             return target == null ? null : target.GetComponent<InteractionObj>();
+        }
+
+        public void MoveMap(string destinationMapPartID)
+        {
+            if (player == null || cutScenes == null || cutScenes.IsMovingMap) return;
+            string originMapPartID = player.CurrentMapPart;
+            if (string.IsNullOrWhiteSpace(originMapPartID) || string.IsNullOrWhiteSpace(destinationMapPartID))
+            {
+                Debug.LogWarning("MoveMap requires both the current and destination map part IDs.");
+                return;
+            }
+            if (destinationMapPartID == originMapPartID) return;
+
+            string arrivalID = "Map1/Point_" + destinationMapPartID + "_" + originMapPartID;
+            Transform arrival = interactions == null ? null : interactions.FindInteractableObj(arrivalID);
+            if (arrival == null)
+            {
+                Debug.LogWarning("MoveMap arrival object not found: " + arrivalID);
+                return;
+            }
+            cutScenes.MoveMap(arrival.position, destinationMapPartID, player.CanMove);
         }
     }
 }
