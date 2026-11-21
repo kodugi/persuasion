@@ -22,8 +22,7 @@ namespace Investigation
 
         public void Load()
         {
-            if (saveManager != null && saveManager.TryLoadData("progress", out Dictionary<string, object> loaded) &&
-                saveManager.TryLoadData("general", out object _))
+            if (saveManager != null && saveManager.TryLoadData("progress", out Dictionary<string, object> loaded))
             {
                 values.Clear();
                 var normalized = normalize(loaded ?? new Dictionary<string, object>()) as Dictionary<string, object>;
