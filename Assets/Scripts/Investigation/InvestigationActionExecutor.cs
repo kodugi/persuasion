@@ -265,16 +265,17 @@ namespace Investigation
 
         public void MoveMap(string destinationMapPartID)
         {
-            if (player == null || cutScenes == null || cutScenes.IsMovingMap) return;
+            if (player == null || cutScenes == null || scene == null || cutScenes.IsMovingMap) return;
             string originMapPartID = player.CurrentMapPart;
-            if (string.IsNullOrWhiteSpace(originMapPartID) || string.IsNullOrWhiteSpace(destinationMapPartID))
+            string mapId = scene.getID();
+            if (string.IsNullOrEmpty(originMapPartID) || string.IsNullOrEmpty(destinationMapPartID))
             {
-                Debug.LogWarning("MoveMap requires both the current and destination map part IDs.");
+                Debug.LogWarning("MoveMap requires a current and destination map part.");
                 return;
             }
             if (destinationMapPartID == originMapPartID) return;
 
-            string arrivalID = "Map1/Point_" + destinationMapPartID + "_" + originMapPartID;
+            string arrivalID = $"{mapId}/Point_{destinationMapPartID}_{originMapPartID}";
             Transform arrival = interactions == null ? null : interactions.FindInteractableObj(arrivalID);
             if (arrival == null)
             {
@@ -283,5 +284,6 @@ namespace Investigation
             }
             cutScenes.MoveMap(arrival.position, destinationMapPartID, player.CanMove);
         }
+
     }
 }

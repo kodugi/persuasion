@@ -51,12 +51,26 @@ namespace Investigation
 
         public IEnumerator InitializeMap(string mapId)
         {
-            foreach (InteractionObj placed in FindObjectsByType<InteractionObj>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-                placed.Initialize(progress, actions, interactions, player);
-
+            Transform parent = interactions == null ? null : interactions.InteractablesRoot;
+            if (parent == null)
+            {
+                Debug.LogError("MapBuilder is missing the Interactables root.", this);
+                yield break;
+            }
             string json = InvestigationJsonLoader.LoadMap(mapId);
             JObject data = JObject.Parse(json);
+            var placedObjectIds = new List<string>();
+            foreach (Transform placed in parent) placedObjectIds.Add(placed.name);
+            List<string> errors = ValidateMap(mapId, data, placedObjectIds);
+            if (errors.Count > 0)
+            {
+                Debug.LogError("Cannot initialize map '" + mapId + "':\n" + string.Join("\n", errors), this);
+                yield break;
+            }
             List<MapObject> objects = JsonConvert.DeserializeObject<List<MapObject>>(data["interactables"].ToString());
+
+            foreach (InteractionObj placed in FindObjectsByType<InteractionObj>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                placed.Initialize(progress, actions, interactions, player);
 
             bool playerPositionSet = false;
             BoxCollider2D footCollider = null;
@@ -71,12 +85,6 @@ namespace Investigation
                 }
             }
 
-            Transform parent = interactions.InteractablesRoot;
-            if (parent == null)
-            {
-                Debug.LogError("MapBuilder is missing the Interactables root.", this);
-                yield break;
-            }
             foreach (MapObject mapObject in objects)
             {
                 if (!playerPositionSet && mapObject.title == mapId + "/Player")
@@ -100,12 +108,12 @@ namespace Investigation
                     continue;
                 }
                 string objectName = mapObject.title.Substring(mapObject.title.IndexOf('/') + 1);
-                bool isGate = objectName.StartsWith("Gate_", StringComparison.Ordinal);
+                bool isGate = objectName.StartsWith("Gate_");
                 if (isGate)
                 {
                     instance.tag = "MapGate";
                 }
-                else if (objectName.StartsWith("Point_", StringComparison.Ordinal))
+                else if (objectName.StartsWith("Point_"))
                 {
                     instance.tag = "MapGatePoint";
                     foreach (Collider2D collider in instance.GetComponentsInChildren<Collider2D>(true))
@@ -154,14 +162,7 @@ namespace Investigation
                 }
                 else if (!string.IsNullOrEmpty(mapObject.script))
                 {
-                    Type type = Type.GetType("Investigation." + mapObject.script);
-                    if (type == null || type.IsAbstract || !typeof(InteractionObj).IsAssignableFrom(type))
-                    {
-                        Debug.LogError("Cannot initialize map '" + mapId + "': object '" + mapObject.title +
-                            "' references an invalid InteractionObj script: Investigation." + mapObject.script, this);
-                        Destroy(instance);
-                        yield break;
-                    }
+                    Type type = ResolveInteractionType(mapObject.script);
                     instance.AddComponent(type);
                 }
                 else instance.AddComponent<InteractionObj>();
@@ -241,17 +242,63 @@ namespace Investigation
             string initialMapPart = null;
             foreach (Transform mapObject in mapObjects)
             {
-                if (!mapObject.name.StartsWith(prefix, StringComparison.Ordinal) || mapObject.name.Length == prefix.Length)
-                    continue;
-                if (initialMapPart != null)
-                {
-                    Debug.LogWarning("Multiple map part origins found for " + mapId + ". Use a single " + prefix + "(name) object.", this);
-                    actions.SetCurrentMapPart(null);
-                    return;
-                }
+                if (!mapObject.name.StartsWith(prefix) || mapObject.name.Length == prefix.Length) continue;
                 initialMapPart = mapObject.name.Substring(prefix.Length);
+                break;
             }
             actions.SetCurrentMapPart(initialMapPart);
+        }
+
+        private static Type ResolveInteractionType(string script)
+        {
+            if (string.IsNullOrEmpty(script)) return typeof(InteractionObj);
+            if (script == "Hidable") return typeof(InteractionObj_Hidable);
+            Type type = typeof(InteractionObj).Assembly.GetType("Investigation." + script);
+            return type != null && !type.IsAbstract && typeof(InteractionObj).IsAssignableFrom(type) ? type : null;
+        }
+
+        public static List<string> ValidateMap(string mapId, JObject data, IEnumerable<string> placedObjectIds = null)
+        {
+            var errors = new List<string>();
+            if (!(data?["interactables"] is JArray objects))
+            {
+                errors.Add("Map must contain an interactables array.");
+                return errors;
+            }
+
+            var names = new List<string>();
+            if (placedObjectIds != null) names.AddRange(placedObjectIds);
+            foreach (JToken token in objects)
+            {
+                if (!(token is JObject entry) || entry["title"]?.Type != JTokenType.String ||
+                    string.IsNullOrWhiteSpace((string)entry["title"]))
+                {
+                    errors.Add(token.Path + " must have a non-empty string title.");
+                    continue;
+                }
+                string id = (string)entry["title"];
+                names.Add(id);
+                JToken script = entry["script"];
+                if (script != null && script.Type != JTokenType.Null && script.Type != JTokenType.String)
+                    errors.Add("Object '" + id + "' has a non-string script name.");
+                else if (ResolveInteractionType((string)script) == null)
+                    errors.Add("Object '" + id + "' references an invalid InteractionObj script: '" + (string)script + "'.");
+            }
+
+            bool hasGates = false;
+            int origins = 0;
+            foreach (string id in names)
+            {
+                if (id.StartsWith(mapId + "/Gate_"))
+                {
+                    hasGates = true;
+                    if (id == mapId + "/Gate_") errors.Add("Gate has no destination: '" + id + "'.");
+                }
+                if (id.StartsWith(mapId + "/Origin_") && id.Length > (mapId + "/Origin_").Length) origins++;
+            }
+            if (hasGates && origins != 1)
+                errors.Add("A map with gates requires exactly one '" + mapId + "/Origin_(ID)' object; found " + origins + ".");
+            return errors;
         }
 
         private static Vector2 ToVector2(Vector2D value) => new Vector2(value.x, value.y);

@@ -121,11 +121,9 @@ namespace Investigation
                     }
                     break;
                 case "MapGate":
-                    if (collision.gameObject.name.Length > 5){
-                        string objName = collision.gameObject.name;
-                        actionExecutor?.MoveMap(objName.Substring(objName.IndexOf('_')+1)); //Map1/Gate_(name)
-                    }
-                    else Debug.LogWarning("MapGate has no destination ID: " + collision.gameObject.name, collision);
+                    string gateName = collision.gameObject.name;
+                    string localName = gateName.Substring(gateName.IndexOf('/') + 1);
+                    actionExecutor?.MoveMap(localName.Substring("Gate_".Length));
                     break;
             }
         }
