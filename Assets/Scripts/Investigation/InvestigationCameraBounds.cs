@@ -7,7 +7,7 @@ namespace Investigation
     [DisallowMultipleComponent]
     public sealed class InvestigationCameraBounds : CinemachineExtension
     {
-        [SerializeField] private float TopHeadroom = 0.5f;
+        [SerializeField] private float TopHeadroom = 0.6f;
         private readonly List<Bounds> walls = new();
         private readonly Dictionary<string, Vector2> markers = new();
         private PlayerCTRL player;
