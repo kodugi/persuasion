@@ -1,8 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
-using Newtonsoft.Json.Linq;
 using System;
-using System.Collections;
 using System.Collections.Generic;
 
 namespace Investigation
@@ -15,19 +13,12 @@ namespace Investigation
         [SerializeField] private List<int> anchorPosition;
         [SerializeField] private GameObject interactables;
         [SerializeField] private GameObject previewMap;
-        DialogueBox _dialogueScript;
-        public DialogueBox dialogueScript
-        {
-            get => _dialogueScript;
-            set
-            {
-                _dialogueScript = value;
-            }
-        }
+        private DialogueBox dialogueScript;
+        private DialogueRunner runner;
         PlayerCTRL playerCTRL;
         private Vector2 anchorPos;
         private InvestigationActionExecutor actionExecutor;
-        private string activeInteractionName;
+        private InteractionObj activeObject;
         private readonly List<InteractionObj> interactionQueue = new List<InteractionObj>();
         private readonly Queue<string> pendingInteractions = new Queue<string>();
         private bool isInteracting = false;
@@ -36,9 +27,8 @@ namespace Investigation
         {
             interactionGuide.SetActive(false);
             anchorPos = new Vector2(anchorPosition[0], anchorPosition[1]);
-            if (dialogueScript == null) InitializeDialogueBox();
         }
-        public void InitializeDialogueBox()
+        public void InitializeDialogueBox(ProgressManager progress, InvestigationActionExecutor executor)
         {
             if (dialogueScript != null) return;
             if (dialogueBoxPrefab == null || dialogueCanvas == null)
@@ -46,40 +36,32 @@ namespace Investigation
                 Debug.LogError("InteractionCTRL requires a DialogueBox prefab and Canvas reference.", this);
                 return;
             }
-            GameObject dialogueObject = Instantiate(dialogueBoxPrefab.gameObject, dialogueCanvas);
-            dialogueScript = dialogueObject.GetComponent<DialogueBox>();
-            if (dialogueScript == null)
-            {
-                Debug.LogError("The assigned dialogue prefab has no DialogueBox component.", dialogueObject);
-                Destroy(dialogueObject);
-                return;
-            }
-            dialogueScript.ChoiceSelected += OnDialogueChoiceSelected;
-            dialogueObject.SetActive(false);
-            actionExecutor?.SetDialogueBox(dialogueScript);
+            actionExecutor = executor;
+            dialogueScript = Instantiate(dialogueBoxPrefab, dialogueCanvas);
+            dialogueScript.gameObject.SetActive(false);
+            actionExecutor.SetDialogueBox(dialogueScript);
+            runner = new DialogueRunner(progress, actionExecutor);
+            dialogueScript.ContinueRequested += runner.OnContinueRequested;
+            dialogueScript.ChoiceSelected += runner.OnChoiceSelected;
+            runner.DialogueEnded += OnDialogueEnded;
         }
+
         public void SetPlayerController(PlayerCTRL player)
         {
             if (playerCTRL != null) playerCTRL.InteractionZoneChanged -= OnInteractionZoneChanged;
             playerCTRL = player;
             if (playerCTRL != null) playerCTRL.InteractionZoneChanged += OnInteractionZoneChanged;
         }
-        public void SetActionExecutor(InvestigationActionExecutor executor) => actionExecutor = executor;
         private void OnDestroy()
         {
             if (playerCTRL != null) playerCTRL.InteractionZoneChanged -= OnInteractionZoneChanged;
-            if (dialogueScript != null) dialogueScript.ChoiceSelected -= OnDialogueChoiceSelected;
+            if (runner == null) return;
+            runner.DialogueEnded -= OnDialogueEnded;
+            if (dialogueScript == null) return;
+            dialogueScript.ContinueRequested -= runner.OnContinueRequested;
+            dialogueScript.ChoiceSelected -= runner.OnChoiceSelected;
         }
-        private void OnDialogueChoiceSelected(int nextIndex, List<JObject> effects)
-        {
-            foreach (JObject effect in effects) actionExecutor?.ExecuteJsonEffect(effect);
-            if (nextIndex == -1)
-            {
-                SignalEnding(activeInteractionName);
-                EndInteraction();
-            }
-            else actionExecutor?.DisplayDialogue(nextIndex);
-        }
+
         private void OnInteractionZoneChanged(InteractionObj interactionObj, bool entered)
         {
             if (interactionObj != null) QueueInteraction(interactionObj, entered);
@@ -165,12 +147,8 @@ namespace Investigation
                 }
             }
         }
-        public void ForceInteraction(string name)
-        {
-            Interact(name);/*
-            if (interactionQueue.Contains(name)) Interact(name);
-            else Debug.LogWarning("Attempted to force an interaction that was not in the queue: " + name);*/
-        }
+        public void ForceInteraction(string name) => Interact(name);
+
         public void ForceInteractionWhenAvailable(string name)
         {
             if (string.IsNullOrEmpty(name)) return;
@@ -183,47 +161,48 @@ namespace Investigation
         }
         private void Interact(string name)
         {
-            string id = name;
-            EndInteraction(isStarting: true);
-            isInteracting = true;
-            actionExecutor?.SetPlayerMovement(false);
-            FinishBlinking();
-            //InteractionGuideUpdate("off");
-
-            int state = 0;
-            if(FindInteractableObj(id) != null)
+            if (runner == null)
             {
-                InteractionObj interactingObj = FindInteractableObj(id).GetComponent<InteractionObj>();
-                id = interactingObj.StartInteraction();
-                state = interactingObj.state;
-                if(id.Contains("Hidable")) state = 0;
+                Debug.LogError("Cannot start interaction before dialogue initialization.", this);
+                return;
             }
-            string json = InvestigationJsonLoader.LoadDialogue(id, state);
-            JObject data = JObject.Parse(json);
-            //obj.GetComponent<RectTransform>().anchoredPosition = anchorPos;
-            activeInteractionName = name;
-            actionExecutor?.BeginDialogue(data);
+            if (isInteracting)
+            {
+                runner.Cancel();
+                CloseInteraction();
+            }
+            isInteracting = true;
+            actionExecutor.SetPlayerMovement(false);
+            FinishBlinking();
+
+            activeObject = FindInteractionObject(name);
+            string script = activeObject == null ? name : activeObject.StartInteraction();
+            // A redirected interaction (e.g. hiding) uses the other script's entry point.
+            bool useObjectData = activeObject != null && script == name;
+            runner.StartDialogue(name, script, useObjectData ? activeObject.state : 0,
+                useObjectData ? activeObject.dialogueSet : null);
         }
-        public void SignalEnding(string name)
+
+        private void CloseInteraction()
         {
-            //print("ending"+name);
-            InteractionObj interactingObj = null;
-            if(FindInteractableObj(name) != null) interactingObj = FindInteractableObj(name).GetComponent<InteractionObj>();
-            if(interactingObj != null) interactingObj.EndInteraction();
-        }
-        public void InteractionEnd(bool isStarting = false)
-        {
-            actionExecutor?.CloseDialogue();
+            if (activeObject != null) activeObject.EndInteraction();
+            activeObject = null;
+            actionExecutor.CloseDialogue();
             isInteracting = false;
-            actionExecutor?.SetPlayerMovement(true);
-            InteractionGuideUpdate();
-            if (!isStarting && pendingInteractions.Count > 0)
-                Interact(pendingInteractions.Dequeue());
         }
-        public void EndInteraction(bool isStarting=false)
+
+        private void OnDialogueEnded()
         {
-            InteractionEnd(isStarting);
+            CloseInteraction();
+            if (pendingInteractions.Count > 0)
+            {
+                Interact(pendingInteractions.Dequeue());
+                return;
+            }
+            actionExecutor.SetPlayerMovement(true);
+            InteractionGuideUpdate();
         }
+
         public Transform FindInteractableObj(string target)
         {
             if (interactables == null) return null;
@@ -242,9 +221,6 @@ namespace Investigation
         {
             actionExecutor?.SavePosition(obj_name, currPos);
         }
-        public void JumpDialogue(int destination)
-        {
-            actionExecutor?.DisplayDialogue(destination, true);
-        }
+        public void JumpDialogue(string destination) => runner?.AdvanceTo(destination);
     }
 }

@@ -1,4 +1,5 @@
 using System.IO;
+using Newtonsoft.Json.Linq;
 using UnityEngine;
 
 namespace Investigation
@@ -16,14 +17,17 @@ namespace Investigation
             return Load(Path.Combine("Maps", RequireId(mapId, nameof(mapId)) + ".json"));
         }
 
-        public static string LoadDialogue(string dialogueId, int state)
-        {
-            string relativePath = Path.Combine(
-                RequireId(dialogueId, nameof(dialogueId)),
-                "Dialogue" + state + ".json"
-            );
+        public static DialogueSet LoadDialogueSet(string id) => LoadDocument(id).ToObject<DialogueSet>();
 
-            return Load(relativePath);
+        public static DialogueData LoadDialogue(string id) => DialogueData.Parse(LoadDocument(id));
+
+        private static JObject LoadDocument(string id)
+        {
+            string json = Load(RequireId(id, nameof(id)) + ".json");
+            return JObject.Parse(json, new JsonLoadSettings
+            {
+                DuplicatePropertyNameHandling = DuplicatePropertyNameHandling.Error
+            });
         }
 
         private static string Load(string relativePath)

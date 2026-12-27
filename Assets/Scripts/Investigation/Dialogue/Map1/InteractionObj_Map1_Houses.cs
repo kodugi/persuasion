@@ -17,20 +17,11 @@ public class InteractionObj_Map1_Houses: InteractionObj_Hidable
             }
             else
             {
+                bool canInteract = manuallyTouchable;
                 isHidingMode = false;
-                if(obj_name == "Map1/House1")
-                {
-                    manuallyTouchable = true;
-                }
+                manuallyTouchable = canInteract;
             }
-            /*
-            if(obj_name == "Map1/House1" && state==0) {
-                isHidingMode = false;
-                manuallyTouchable = true;
-            }
-            else isHidingMode = true; // 나중에 대사 생기면 false로하고*/
 
-            
             faceImg = new GameObject($"{gameObject.name}_Face");
 
             faceImg.transform.SetParent(transform, false);

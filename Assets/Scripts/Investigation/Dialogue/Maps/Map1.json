@@ -2098,6 +2098,7 @@
         "house1"
       ],
       "script": "InteractionObj_Map1_Houses",
+      "dialogueSet": "Map1/Residents",
       "manually_touchable": true
     },
     {
@@ -2133,7 +2134,8 @@
         "house1"
       ],
       "script": "InteractionObj_Map1_Houses",
-      "manually_touchable": false
+      "dialogueSet": "Map1/Residents",
+      "manually_touchable": true
     },
     {
       "title": "Map1/House3",
@@ -2155,8 +2157,8 @@
         "y": -0.15
       },
       "triggerSize": {
-        "x": 0,
-        "y": 0
+        "x": 1.3,
+        "y": 1
       },
       "triggerOffset": {
         "x": 0.05,
@@ -2168,7 +2170,8 @@
         "house1"
       ],
       "script": "InteractionObj_Map1_Houses",
-      "manually_touchable": false
+      "dialogueSet": "Map1/Residents",
+      "manually_touchable": true
     },
     {
       "title": "Map1/House4",
@@ -2203,7 +2206,8 @@
         "house1"
       ],
       "script": "InteractionObj_Map1_Houses",
-      "manually_touchable": false
+      "dialogueSet": "Map1/Residents",
+      "manually_touchable": true
     },
     {
       "title": "Map1/House5",
@@ -2238,7 +2242,8 @@
         "house1"
       ],
       "script": "InteractionObj_Map1_Houses",
-      "manually_touchable": false
+      "dialogueSet": "Map1/Residents",
+      "manually_touchable": true
     },
     {
       "title": "Map1/House6",
@@ -2273,7 +2278,8 @@
         "house1"
       ],
       "script": "InteractionObj_Map1_Houses",
-      "manually_touchable": false
+      "dialogueSet": "Map1/Residents",
+      "manually_touchable": true
     },
     {
       "title": "Map1/House7",
@@ -2308,7 +2314,8 @@
         "house1"
       ],
       "script": "InteractionObj_Map1_Houses",
-      "manually_touchable": false
+      "dialogueSet": "Map1/Residents",
+      "manually_touchable": true
     },
     {
       "title": "Map1/House8",
@@ -2343,7 +2350,8 @@
         "house1"
       ],
       "script": "InteractionObj_Map1_Houses",
-      "manually_touchable": false
+      "dialogueSet": "Map1/Residents",
+      "manually_touchable": true
     },
     {
       "title": "Map1/House9",
@@ -2378,7 +2386,8 @@
         "house1"
       ],
       "script": "InteractionObj_Map1_Houses",
-      "manually_touchable": false
+      "dialogueSet": "Map1/Residents",
+      "manually_touchable": true
     },
     {
       "title": "Map1/House10",
@@ -2413,7 +2422,8 @@
         "house1"
       ],
       "script": "InteractionObj_Map1_Houses",
-      "manually_touchable": false
+      "dialogueSet": "Map1/Residents",
+      "manually_touchable": true
     },
     {
       "title": "Map1/House11",
@@ -2448,7 +2458,8 @@
         "house1"
       ],
       "script": "InteractionObj_Map1_Houses",
-      "manually_touchable": false
+      "dialogueSet": "Map1/Residents",
+      "manually_touchable": true
     },
     {
       "title": "Map1/House12",
@@ -2483,7 +2494,8 @@
         "house1"
       ],
       "script": "InteractionObj_Map1_Houses",
-      "manually_touchable": false
+      "dialogueSet": "Map1/Residents",
+      "manually_touchable": true
     },
     {
       "title": "Map1/House13",
@@ -2518,7 +2530,8 @@
         "house1"
       ],
       "script": "InteractionObj_Map1_Houses",
-      "manually_touchable": false
+      "dialogueSet": "Map1/Residents",
+      "manually_touchable": true
     },
     {
       "title": "Map1/House15",
@@ -2553,7 +2566,8 @@
         "house1"
       ],
       "script": "InteractionObj_Map1_Houses",
-      "manually_touchable": false
+      "dialogueSet": "Map1/Residents",
+      "manually_touchable": true
     },
     {
       "title": "Map1/House16",
@@ -2623,7 +2637,8 @@
         "house1"
       ],
       "script": "InteractionObj_Map1_Houses",
-      "manually_touchable": false
+      "dialogueSet": "Map1/Residents",
+      "manually_touchable": true
     },
     {
       "title": "Map1/House18",
@@ -2658,7 +2673,8 @@
         "house1"
       ],
       "script": "InteractionObj_Map1_Houses",
-      "manually_touchable": false
+      "dialogueSet": "Map1/Residents",
+      "manually_touchable": true
     },
     {
       "title": "Map1/House19",
@@ -2693,7 +2709,8 @@
         "house1"
       ],
       "script": "InteractionObj_Map1_Houses",
-      "manually_touchable": false
+      "dialogueSet": "Map1/Residents",
+      "manually_touchable": true
     },
     {
       "title": "Map1/Trees_4",

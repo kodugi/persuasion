@@ -1,0 +1,13 @@
+{
+    "entries": [
+        {
+            "dialogue": "Map1/House1/Dialogue0",
+            "conditions": [
+                { "key": "TalkedToResident", "op": "==", "value": false, "default": false },
+                { "key": "Map1/House1state", "op": "==", "value": 0, "default": 0 },
+                { "key": "Map1/Writerstate", "op": "<", "value": 2, "default": 0 }
+            ]
+        },
+        { "dialogue": "Map1/House1/Dialogue1" }
+    ]
+}

@@ -58,11 +58,11 @@ namespace Investigation
                     case "endQuestioning":
                         if(canEndQuestioning) {
                             actionExecutor.ChangeDialogueImage("LD_Player_10A", 0);
-                            actionExecutor.JumpDialogue(61);
+                            actionExecutor.JumpDialogue("61");
                         }
                         else {
                             actionExecutor.ChangeDialogueImage("LD_Player_2A", 0);
-                            actionExecutor.JumpDialogue(59);
+                            actionExecutor.JumpDialogue("59");
                         }
                         break;
                 }

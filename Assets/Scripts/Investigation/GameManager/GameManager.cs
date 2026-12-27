@@ -51,11 +51,7 @@ namespace Investigation
                 chiefManager == null ? null : chiefManager.Audio);
             if (chiefManager != null) chiefManager.SetActionExecutor(actionExecutor);
             if (saveManager != null) saveManager.SetActionExecutor(actionExecutor);
-            if (interactManager != null)
-            {
-                interactManager.SetActionExecutor(actionExecutor);
-                interactManager.InitializeDialogueBox();
-            }
+            if (interactManager != null) interactManager.InitializeDialogueBox(progressManager, actionExecutor);
             if (playerCTRL != null) playerCTRL.SetActionExecutor(actionExecutor);
             inventoryManager.Configure(saveManager, actionExecutor, canvas,
                 inventoryPanel, inventoryItemPrefab, inventoryItemFloatingPrefab);

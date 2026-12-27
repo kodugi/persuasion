@@ -1,10 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
-using Newtonsoft.Json.Linq;
-using System.IO;
 using System.Collections;
 using System.Collections.Generic;
-using UnityEngine.AddressableAssets;
 using UnityEngine.ResourceManagement.AsyncOperations;
 using System.Linq;
 using System;
@@ -13,44 +10,27 @@ namespace Investigation
 {
     public class DialogueBox : Utility
     {
-        public event Action<int, List<JObject>> ChoiceSelected;
-        public JObject data;
+        public event Action ContinueRequested;
+        public event Action<string> ChoiceSelected;
         [SerializeField] private GameObject buttonPrefab;
-        int singleOption_nextIndex = -100;
-        List<JObject> effectList = new List<JObject>();
+        private bool hasChoices;
+        private bool skipChoiceClick;
         [SerializeField] private GameObject titleObj;
         [SerializeField] private GameObject descriptionObj;
         [SerializeField] private GameObject buttonsObj;
         [SerializeField] private GameObject charactersObj;
         List<AsyncOperationHandle<Sprite>> handles = new List<AsyncOperationHandle<Sprite>>();
-        bool ignoreNextDialogueMovement=false;
         const float TypingInterval = 0.02f;
         Coroutine typeDialogueEntry;
         string dialogueContent = "";
-        // Start is called once before the first execution of Update after the MonoBehaviour is created
-        public void Initialize()
+        public void Begin(string title, IReadOnlyList<string> images)
         {
-            ChangeTitle(data["title"].ToString());
-            for(int i = 0; i < charactersObj.transform.childCount; i++)
-            {
-                ChangeImage("", i);
-            }
-            if (data.ContainsKey("LD_images"))
-            {
-                List<string> images = data["LD_images"].ToObject<List<string>>();
-                for(int i = 0; i < images.Count; i++)
-                {
-                    ChangeImage(images[i], i);
-                }
-            }
-            DisplayDialogue(0);
-        }
-        public void Begin(JObject dialogueData)
-        {
-            data = dialogueData;
             gameObject.SetActive(true);
-            Initialize();
+            ChangeTitle(title);
+            for (int i = 0; i < charactersObj.transform.childCount; i++)
+                ChangeImage(images != null && i < images.Count ? images[i] : "", i);
         }
+
         public void Close()
         {
             StopTyping();
@@ -135,91 +115,56 @@ namespace Investigation
         }
         void Update()
         {
-            if (!Input.GetMouseButtonDown(0) && !Input.GetKeyDown(KeyCode.Space))
-            {
-                return;
-            }
+            bool mouseDown = Input.GetMouseButtonDown(0);
+            if (!mouseDown && !Input.GetKeyDown(KeyCode.Space)) return;
 
+            // Button.onClick fires on release. A press used to finish typing must not also select.
+            if (mouseDown) skipChoiceClick = typeDialogueEntry != null;
             if (typeDialogueEntry != null)
             {
                 CompleteTyping();
                 return;
             }
-
-            if(singleOption_nextIndex == -100) return;
-
-            SubmitChoice(singleOption_nextIndex, effectList);
+            if (!hasChoices) ContinueRequested?.Invoke();
         }
-        public void DisplayDialogue(int index, bool ignoreNext=false)
+
+        public void ShowLine(string text, IReadOnlyList<(string id, string text)> choices)
         {
-            if (ignoreNextDialogueMovement)
-            {
-                ignoreNextDialogueMovement = false;
-                return;
-            }
-            ignoreNextDialogueMovement = ignoreNext;
-            JObject dialogue = (JObject)data["path"][index];
             StopTyping();
-            dialogueContent = dialogue["description"].ToString();
-            TMPro.TextMeshProUGUI descriptionText =
-                descriptionObj.GetComponent<TMPro.TextMeshProUGUI>();
-            descriptionText.text = "";
-            if (!string.IsNullOrEmpty(dialogueContent))
+            skipChoiceClick = false;
+            dialogueContent = text;
+            var label = descriptionObj.GetComponent<TMPro.TextMeshProUGUI>();
+            label.text = "";
+            if (!string.IsNullOrEmpty(text))
+                typeDialogueEntry = StartCoroutine(TypeDialogueEntry(label, text));
+
+            foreach (Transform child in buttonsObj.transform)
             {
-                typeDialogueEntry = StartCoroutine(TypeDialogueEntry(descriptionText, dialogueContent));
-            }
-            if(buttonsObj.transform.childCount > 0)
-            {
-                foreach(Transform child in buttonsObj.transform)
-                {
-                    Destroy(child.gameObject);
-                }
+                child.gameObject.SetActive(false);
+                Destroy(child.gameObject);
             }
 
-            effectList = new List<JObject>();
-
-            if(((JArray)dialogue["buttons"]).Count == 1)
+            hasChoices = choices != null;
+            if (!hasChoices) return;
+            for (int i = 0; i < choices.Count; i++)
             {
-                singleOption_nextIndex = (int)dialogue["buttons"][0]["next"];
-                for (int j = 0; j < ((JArray)dialogue["buttons"][0]["effects"]).Count; j++)
-                {
-                    effectList.Add(
-                        (JObject)dialogue["buttons"][0]["effects"][j]
-                    );
-                }
-            }
-            else
-            {
-                singleOption_nextIndex = -100;
-                int buttonCnt = ((JArray)dialogue["buttons"]).Count;
-                for(int i = 0; i < buttonCnt; i++)
-                {
-                    GameObject button = Instantiate(buttonPrefab, buttonsObj.transform);
-                    button.transform.GetChild(0).GetComponent<TMPro.TextMeshProUGUI>().text = dialogue["buttons"][i]["title"].ToString();
-                    button.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, 55*(buttonCnt-1-i)+30);
-                    
-                    int nextIndex = (int)dialogue["buttons"][i]["next"];
-                    List<JObject> effects = new List<JObject>();
-                    for(int j = 0; j < ((JArray)dialogue["buttons"][i]["effects"]).Count; j++)
-                        effects.Add((JObject)dialogue["buttons"][i]["effects"][j]);
-                    button.GetComponent<UnityEngine.UI.Button>().onClick.AddListener(() => HandleButtonChoice(nextIndex, effects));
-                }
+                var choice = choices[i];
+                GameObject button = Instantiate(buttonPrefab, buttonsObj.transform);
+                button.transform.GetChild(0).GetComponent<TMPro.TextMeshProUGUI>().text = choice.text;
+                button.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, 55 * (choices.Count - 1 - i) + 30);
+                button.GetComponent<Button>().onClick.AddListener(() => HandleButtonChoice(choice.id));
             }
         }
 
-        private void SubmitChoice(int nextIndex, List<JObject> effects)
-        {
-            ChoiceSelected?.Invoke(nextIndex, effects);
-        }
-
-        private void HandleButtonChoice(int nextIndex, List<JObject> effects)
+        private void HandleButtonChoice(string id)
         {
             if (typeDialogueEntry != null)
             {
                 CompleteTyping();
                 return;
             }
-            SubmitChoice(nextIndex, effects);
+            if (skipChoiceClick && Input.GetMouseButtonUp(0)) return;
+            ChoiceSelected?.Invoke(id);
         }
 
         IEnumerator TypeDialogueEntry(TMPro.TextMeshProUGUI descriptionText, string content)

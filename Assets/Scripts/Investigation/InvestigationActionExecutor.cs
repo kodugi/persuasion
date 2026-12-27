@@ -115,11 +115,12 @@ namespace Investigation
         public void PlaySound(AudioClip clip) => audio?.PlayOneShot(clip);
         public void ResetAudioAfterGameOver(bool resumeBGM = true) => audio?.ResetAudioAfterGameOver(resumeBGM);
         public void StopBGM() => audio?.StopBGM();
-        public void BeginDialogue(JObject data) => dialogue?.Begin(data);
+        public void BeginDialogue(string title, IReadOnlyList<string> images) => dialogue?.Begin(title, images);
         public void CloseDialogue() => dialogue?.Close();
-        public void DisplayDialogue(int index, bool ignoreNext = false) => dialogue?.DisplayDialogue(index, ignoreNext);
+        public void ShowDialogueLine(string text, IReadOnlyList<(string id, string text)> choices) =>
+            dialogue?.ShowLine(text, choices);
         public void SetDialogueBox(DialogueBox dialogueBox) => dialogue = dialogueBox;
-        public void JumpDialogue(int index) => interactions?.JumpDialogue(index);
+        public void JumpDialogue(string id) => interactions?.JumpDialogue(id);
         public void ChangeDialogueImage(string image, int position) => dialogue?.ChangeImage(image, position);
         public void ChangeDialogueTitle(string title) => dialogue?.ChangeTitle(title);
         public void UseInventoryItemOnObject(string target, string item)
@@ -132,7 +133,7 @@ namespace Investigation
             GameObject target = null, float lowOpacity = 0f, float highOpacity = 1f) =>
             cutScenes == null ? null : cutScenes.FadeScreen(fadeIn, delay, duration, target, lowOpacity, highOpacity);
 
-        public void ExecuteJsonEffect(JObject effect)
+        public void ExecuteJsonEffect(JObject effect, string objectId)
         {
             if (effect == null) return;
             if (!TryValidateEffect(effect, out string effectType))
@@ -140,6 +141,8 @@ namespace Investigation
                 Debug.LogWarning("Ignoring malformed Investigation effect: " + effect);
                 return;
             }
+            string targetId = (string)effect["target"];
+            if (targetId == "$self") targetId = objectId;
             switch (effectType)
             {
                 case "note":
@@ -154,7 +157,7 @@ namespace Investigation
                         RemoveNote((string)effect["topic"], (string)effect["content"][0]);
                     break;
                 case "variation":
-                    SetVariation((string)effect["target"], effect["parameters"].ToObject<List<string>>());
+                    SetVariation(targetId, effect["parameters"].ToObject<List<string>>());
                     break;
                 case "item":
                     AddItem((string)effect["name"]);
@@ -169,9 +172,9 @@ namespace Investigation
                     LoadInvestigationMap((string)effect["title"]);
                     break;
                 case "delete":
-                    InteractionObj deletionTarget = FindObject((string)effect["target"]);
+                    InteractionObj deletionTarget = FindObject(targetId);
                     if (deletionTarget != null) deletionTarget.RemoveFromScene();
-                    else Debug.LogWarning("Tried to delete a not-existing object: " + (string)effect["target"]);
+                    else Debug.LogWarning("Tried to delete a not-existing object: " + targetId);
                     break;
                 case "changeTitle":
                     ChangeDialogueTitle((string)effect["title"]);
@@ -195,7 +198,7 @@ namespace Investigation
                     ChangeInvestigationMap((string)effect["title"]);
                     break;
                 case "forceInteraction":
-                    ForceInteraction((string)effect["target"]);
+                    ForceInteraction(targetId);
                     break;
                 case "hide":
                     HidePlayer((string)effect["name"]);
@@ -204,8 +207,7 @@ namespace Investigation
                     saveManager.AddGeneralData("FinalMap", (string)effect["title"]);
                     break;
                 case "changeCamera":
-                    string cameraTarget = (string)effect["target"];
-                    Transform target = cameraTarget == "Player" ? GetPlayerTransform() : FindObject(cameraTarget)?.transform;
+                    Transform target = targetId == "Player" ? GetPlayerTransform() : FindObject(targetId)?.transform;
                     if (target != null) MoveCamera(target, (float)effect["duration"]);
                     break;
                 case "shakeCharacter":

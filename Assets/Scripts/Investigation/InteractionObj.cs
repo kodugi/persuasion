@@ -15,6 +15,7 @@ namespace Investigation
 public class InteractionObj : Utility
     {
         public string obj_name;
+        public string dialogueSet;
         public float hideCriteria;
         private int _state=0;
         public int state

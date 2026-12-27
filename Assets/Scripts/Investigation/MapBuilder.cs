@@ -25,6 +25,7 @@ namespace Investigation
             public int sortingOrder;
             public List<string> image;
             public string script;
+            public string dialogueSet;
             public bool manually_touchable;
         }
 
@@ -175,6 +176,7 @@ namespace Investigation
                     Destroy(instance);
                     yield break;
                 }
+                interaction.dialogueSet = mapObject.dialogueSet;
                 interaction.state = -1;
                 interaction.hideCriteria = mapObject.hideCriteria;
                 interaction.manuallyTouchable = mapObject.manually_touchable;

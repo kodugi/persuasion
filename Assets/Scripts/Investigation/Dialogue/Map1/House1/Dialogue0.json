@@ -1,424 +1,304 @@
 {
     "title": "",
-    "path": [
-        {
-            "description": "나는 조심스럽게 집 문을 두드려 보았다.",
-            "buttons": [
+    "start": "0",
+    "nodes": {
+        "0": {
+            "type": "line",
+            "text": "나는 조심스럽게 집 문을 두드려 보았다.",
+            "next": "1",
+            "effects": [
                 {
-                    "title": "",
-                    "next": 1,
-                    "effects": [
-                        {
-                            "type": "changeTitle",
-                            "title": "나"
-                        },
-                        {
-                            "type": "changeImage",
-                            "image": "LD_Player_2A",
-                            "position": 0
-                        }
+                    "type": "changeTitle",
+                    "title": "나"
+                },
+                {
+                    "type": "changeImage",
+                    "image": "LD_Player_2A",
+                    "position": 0
+                }
+            ]
+        },
+        "1": {
+            "type": "line",
+            "text": "계세요….?",
+            "next": "2",
+            "effects": [
+                {
+                    "type": "changeTitle",
+                    "title": ""
+                },
+                {
+                    "type": "changeImage",
+                    "image": "",
+                    "position": 0
+                }
+            ]
+        },
+        "2": {
+            "type": "line",
+            "text": "창문 너머로 흐릿한 인영이 보였다. 나는 빠르게 말을 이어나갔다.",
+            "next": "3",
+            "effects": [
+                {
+                    "type": "changeTitle",
+                    "title": "나"
+                },
+                {
+                    "type": "changeImage",
+                    "image": "LD_Player_2A",
+                    "position": 0
+                }
+            ]
+        },
+        "3": {
+            "type": "line",
+            "text": "제가 찾는 사람이 있는데, 혹시 보신 적 있으신가 해서요.",
+            "next": "4"
+        },
+        "4": {
+            "type": "line",
+            "text": "눈이 보라색인 여자인데요, 저랑 닮았고…. 머리가 길고 말랐어요. 그리고 또….",
+            "next": "5",
+            "effects": [
+                {
+                    "type": "changeImage",
+                    "image": "LD_Player_8A",
+                    "position": 0
+                }
+            ]
+        },
+        "5": {
+            "type": "line",
+            "text": "(어떻게 설명해야 하지? 막상 말로 설명하려니까 뭐라고 해야 할지 모르겠어….)",
+            "next": "6"
+        },
+        "6": {
+            "type": "line",
+            "text": "음, 그리고…. 마지막으로 봤을 땐 머리띠를 쓰고 있었는데, 지금은 안 쓰고 있을 수도 있고요.",
+            "next": "7"
+        },
+        "7": {
+            "type": "line",
+            "text": "그리고, 그리고 또….",
+            "next": "8",
+            "effects": [
+                {
+                    "type": "changeTitle",
+                    "title": ""
+                },
+                {
+                    "type": "changeImage",
+                    "image": "",
+                    "position": 0
+                }
+            ]
+        },
+        "8": {
+            "type": "line",
+            "text": "그때였다.",
+            "next": "9"
+        },
+        "9": {
+            "type": "line",
+            "text": "누군가가 안쪽에서 창문을 확 열더니 머리를 창문 밖으로 내밀었다.",
+            "next": "10"
+        },
+        "10": {
+            "type": "line",
+            "text": "그닥 유쾌해 보이는 표정은 아니었다. 굳이 이 사람의 머릿속을 들여다보지 않고도 이 사람이 나를 굉장히 경계하고 있다는 것은 쉽게 알 수 있었다.",
+            "next": "11"
+        },
+        "11": {
+            "type": "line",
+            "text": "하지만 안타깝게도 내가 들여다보고 싶지 않다고 해서 들여다보지 않을 수 있는 건 아니었기에…..",
+            "next": "12"
+        },
+        "12": {
+            "type": "line",
+            "text": "나는 위협적인 검은 덩어리들을 마주한 채로 애써 웃어야 했다.",
+            "next": "13",
+            "effects": [
+                {
+                    "type": "changeTitle",
+                    "title": "나"
+                },
+                {
+                    "type": "changeImage",
+                    "image": "LD_Player_5A",
+                    "position": 0
+                }
+            ]
+        },
+        "13": {
+            "type": "line",
+            "text": "안녕하세-",
+            "next": "14",
+            "effects": [
+                {
+                    "type": "changeTitle",
+                    "title": "사람"
+                },
+                {
+                    "type": "changeImage",
+                    "image": "",
+                    "position": 0
+                }
+            ]
+        },
+        "14": {
+            "type": "line",
+            "text": "자네 여기 사람 아니지?",
+            "next": "15",
+            "effects": [
+                {
+                    "type": "changeTitle",
+                    "title": ""
+                }
+            ]
+        },
+        "15": {
+            "type": "line",
+            "text": "남자의 쌀쌀맞은 말투에 나는 당황해서 입을 다물었다. 그의 머릿속에 있는 검은 덩어리들이 일렁였다.",
+            "next": "16",
+            "effects": [
+                {
+                    "type": "changeTitle",
+                    "title": "사람"
+                }
+            ]
+        },
+        "16": {
+            "type": "line",
+            "text": "사람 짜증나게 하지 말고 썩 꺼져. 세상에 머리가 길고 마른 여자가 한둘인 줄 알아?",
+            "next": "17",
+            "effects": [
+                {
+                    "type": "changeTitle",
+                    "title": ""
+                }
+            ]
+        },
+        "17": {
+            "type": "line",
+            "text": "그 말을 끝으로 쾅, 소리와 함께 창문이 그대로 닫혔다.",
+            "next": "18",
+            "effects": [
+                {
+                    "type": "changeTitle",
+                    "title": "나"
+                },
+                {
+                    "type": "changeImage",
+                    "image": "LD_Player_5A",
+                    "position": 0
+                }
+            ]
+        },
+        "18": {
+            "type": "line",
+            "text": "아, 죄송….",
+            "next": "19",
+            "effects": [
+                {
+                    "type": "changeImage",
+                    "image": "LD_Player_1A",
+                    "position": 0
+                }
+            ]
+        },
+        "19": {
+            "type": "line",
+            "text": "(뭐야…. 이 정도로 짜증낼 일인가.)",
+            "next": "20"
+        },
+        "20": {
+            "type": "line",
+            "text": "(눈이 보라색인 사람은 그렇게 흔치는 않을 텐데.)",
+            "next": "21"
+        },
+        "21": {
+            "type": "line",
+            "text": "(여기 사람들은 왜 이렇게 다 불친절한 거야?)",
+            "next": "22"
+        },
+        "22": {
+            "type": "line",
+            "text": "(대화도 몇 마디 안 하고 바로 내쫓아버리니 능력으로 설득할 새도 없네.)",
+            "next": "23",
+            "effects": [
+                {
+                    "type": "changeImage",
+                    "image": "LD_Player_8A",
+                    "position": 0
+                }
+            ]
+        },
+        "23": {
+            "type": "line",
+            "text": "(그래도 확실히 저 사람 말대로, 말로만 언니 모습을 설명하는 데에는 한계가 있는 것 같긴 해.)",
+            "next": "24"
+        },
+        "24": {
+            "type": "line",
+            "text": "(차라리 그림을 그려볼까?)",
+            "next": "25"
+        },
+        "25": {
+            "type": "line",
+            "text": "(아무리 불친절한 사람이라도 눈앞에 익숙한 얼굴 그림이 있으면 반응하겠지. 그림이 있으면 전단지도 만들 수 있을 거고.)",
+            "next": "26"
+        },
+        "26": {
+            "type": "line",
+            "text": "(그러려면 일단 종이랑 필기구가 필요하겠네.)",
+            "next": "27"
+        },
+        "27": {
+            "type": "line",
+            "text": "(주위에서 찾을 수 있으려나....)",
+            "next": "end",
+            "effects": [
+                {
+                    "type": "variation",
+                    "target": "$self",
+                    "parameters": [
+                        "faceOff"
                     ]
-                }
-            ]
-        },
-        {
-            "description": "계세요….?",
-            "buttons": [
+                },
                 {
-                    "title": "",
-                    "next": 2,
-                    "effects": [
-                        {
-                            "type": "changeTitle",
-                            "title": ""
-                        },
-                        {
-                            "type": "changeImage",
-                            "image": "",
-                            "position": 0
-                        }
-                    
+                    "type": "variation",
+                    "target": "Map1/Writer",
+                    "parameters": [
+                        "NeedNote"
                     ]
-                }
-            ]
-        },
-        {
-            "description": "창문 너머로 흐릿한 인영이 보였다. 나는 빠르게 말을 이어나갔다.",
-            "buttons": [
+                },
                 {
-                    "title": "",
-                    "next": 3,
-                    "effects": [
-                        {
-                            "type": "changeTitle",
-                            "title": "나"
-                        },
-                        {
-                            "type": "changeImage",
-                            "image": "LD_Player_2A",
-                            "position": 0
-                        }
-                    
+                    "type": "thought",
+                    "thought": "언니의 얼굴을 그려서 보여줘야겠다. 그림 그릴 수 있는 것을 찾아보자."
+                },
+                {
+                    "type": "noteRemove",
+                    "topic": "목표",
+                    "content": [
+                        "아무 집 문이나 두드려 보자."
                     ]
-                }
-            ]
-        },
-        {
-            "description": "제가 찾는 사람이 있는데, 혹시 보신 적 있으신가 해서요.",
-            "buttons": [
+                },
                 {
-                    "title": "",
-                    "next": 4,
-                    "effects": []
-                }
-            ]
-        },
-        {
-            "description": "눈이 보라색인 여자인데요, 저랑 닮았고…. 머리가 길고 말랐어요. 그리고 또….",
-            "buttons": [
-                {
-                    "title": "",
-                    "next": 5,
-                    "effects": [
-                        {
-                            "type": "changeImage",
-                            "image": "LD_Player_8A",
-                            "position": 0
-                        }
+                    "type": "note",
+                    "topic": "목표",
+                    "content": [
+                        "그림 그릴 수 있는 것을 찾아보자."
                     ]
+                },
+                {
+                    "type": "progress",
+                    "key": "TalkedToResident",
+                    "value": true
                 }
             ]
         },
-        {
-            "description": "(어떻게 설명해야 하지? 막상 말로 설명하려니까 뭐라고 해야 할지 모르겠어….)",
-            "buttons": [
-                {
-                    "title": "",
-                    "next": 6,
-                    "effects": []
-                }
-            ]
-        },
-        {
-            "description": "음, 그리고…. 마지막으로 봤을 땐 머리띠를 쓰고 있었는데, 지금은 안 쓰고 있을 수도 있고요.",
-            "buttons": [
-                {
-                    "title": "",
-                    "next": 7,
-                    "effects": []
-                }
-            ]
-        },
-        {
-            "description": "그리고, 그리고 또….",
-            "buttons": [
-                {
-                    "title": "",
-                    "next": 8,
-                    "effects": [
-                        {
-                            "type": "changeTitle",
-                            "title": ""
-                        },
-                        {
-                            "type": "changeImage",
-                            "image": "",
-                            "position": 0
-                        }
-                    
-                    ]
-                }
-            ]
-        },
-        {
-            "description": "그때였다.",
-            "buttons": [
-                {
-                    "title": "",
-                    "next": 9,
-                    "effects": []
-                }
-            ]
-        },
-        {
-            "description": "누군가가 안쪽에서 창문을 확 열더니 머리를 창문 밖으로 내밀었다.",
-            "buttons": [
-                {
-                    "title": "",
-                    "next": 10,
-                    "effects": []
-                }
-            ]
-        },
-        {
-            "description": "그닥 유쾌해 보이는 표정은 아니었다. 굳이 이 사람의 머릿속을 들여다보지 않고도 이 사람이 나를 굉장히 경계하고 있다는 것은 쉽게 알 수 있었다.",
-            "buttons": [
-                {
-                    "title": "",
-                    "next": 11,
-                    "effects": []
-                }
-            ]
-        },
-        {
-            "description": "하지만 안타깝게도 내가 들여다보고 싶지 않다고 해서 들여다보지 않을 수 있는 건 아니었기에…..",
-            "buttons": [
-                {
-                    "title": "",
-                    "next": 12,
-                    "effects": []
-                }
-            ]
-        },
-        {
-            "description": "나는 위협적인 검은 덩어리들을 마주한 채로 애써 웃어야 했다.",
-            "buttons": [
-                {
-                    "title": "",
-                    "next": 13,
-                    "effects": [
-                        {
-                            "type": "changeTitle",
-                            "title": "나"
-                        },
-                        {
-                            "type": "changeImage",
-                            "image": "LD_Player_5A",
-                            "position": 0
-                        }
-                    
-                    ]
-                }
-            ]
-        },
-        {
-            "description": "안녕하세-",
-            "buttons": [
-                {
-                    "title": "",
-                    "next": 14,
-                    "effects": [
-                        {
-                            "type": "changeTitle",
-                            "title": "사람"
-                        },
-                        {
-                            "type": "changeImage",
-                            "image": "",
-                            "position": 0
-                        }
-                    
-                    ]
-                }
-            ]
-        },
-        {
-            "description": "자네 여기 사람 아니지?",
-            "buttons": [
-                {
-                    "title": "",
-                    "next": 15,
-                    "effects": [
-                        {
-                            "type": "changeTitle",
-                            "title": ""
-                        }
-                    ]
-                }
-            ]
-        },
-        {
-            "description": "남자의 쌀쌀맞은 말투에 나는 당황해서 입을 다물었다. 그의 머릿속에 있는 검은 덩어리들이 일렁였다.",
-            "buttons": [
-                {
-                    "title": "",
-                    "next": 16,
-                    "effects": [
-                        {
-                            "type": "changeTitle",
-                            "title": "사람"
-                        }
-                    ]
-                }
-            ]
-        },
-        {
-            "description": "사람 짜증나게 하지 말고 썩 꺼져. 세상에 머리가 길고 마른 여자가 한둘인 줄 알아?",
-            "buttons": [
-                {
-                    "title": "",
-                    "next": 17,
-                    "effects": [
-                        {
-                            "type": "changeTitle",
-                            "title": ""
-                        }
-                    ]
-                }
-            ]
-        },
-        {
-            "description": "그 말을 끝으로 쾅, 소리와 함께 창문이 그대로 닫혔다.",
-            "buttons": [
-                {
-                    "title": "",
-                    "next": 18,
-                    "effects": [
-                        {
-                            "type": "changeTitle",
-                            "title": "나"
-                        },
-                        {
-                            "type": "changeImage",
-                            "image": "LD_Player_5A",
-                            "position": 0
-                        }
-                    
-                    ]
-                }
-            ]
-        },
-        {
-            "description": "아, 죄송….",
-            "buttons": [
-                {
-                    "title": "",
-                    "next": 19,
-                    "effects": [
-                        {
-                            "type": "changeImage",
-                            "image": "LD_Player_1A",
-                            "position": 0
-                        }
-                    ]
-                }
-            ]
-        },
-        {
-            "description": "(뭐야…. 이 정도로 짜증낼 일인가.)",
-            "buttons": [
-                {
-                    "title": "",
-                    "next": 20,
-                    "effects": []
-                }
-            ]
-        },
-        {
-            "description": "(눈이 보라색인 사람은 그렇게 흔치는 않을 텐데.)",
-            "buttons": [
-                {
-                    "title": "",
-                    "next": 21,
-                    "effects": []
-                }
-            ]
-        },
-        {
-            "description": "(여기 사람들은 왜 이렇게 다 불친절한 거야?)",
-            "buttons": [
-                {
-                    "title": "",
-                    "next": 22,
-                    "effects": []
-                }
-            ]
-        },
-        {
-            "description": "(대화도 몇 마디 안 하고 바로 내쫓아버리니 능력으로 설득할 새도 없네.)",
-            "buttons": [
-                {
-                    "title": "",
-                    "next": 23,
-                    "effects": [
-                        {
-                            "type": "changeImage",
-                            "image": "LD_Player_8A",
-                            "position": 0
-                        }
-                    ]
-                }
-            ]
-        },
-        {
-            "description": "(그래도 확실히 저 사람 말대로, 말로만 언니 모습을 설명하는 데에는 한계가 있는 것 같긴 해.)",
-            "buttons": [
-                {
-                    "title": "",
-                    "next": 24,
-                    "effects": []
-                }
-            ]
-        },
-        {
-            "description": "(차라리 그림을 그려볼까?)",
-            "buttons": [
-                {
-                    "title": "",
-                    "next": 25,
-                    "effects": []
-                }
-            ]
-        },
-        {
-            "description": "(아무리 불친절한 사람이라도 눈앞에 익숙한 얼굴 그림이 있으면 반응하겠지. 그림이 있으면 전단지도 만들 수 있을 거고.)",
-            "buttons": [
-                {
-                    "title": "",
-                    "next": 26,
-                    "effects": []
-                }
-            ]
-        },
-        {
-            "description": "(그러려면 일단 종이랑 필기구가 필요하겠네.)",
-            "buttons": [
-                {
-                    "title": "",
-                    "next": 27,
-                    "effects": []
-                }
-            ]
-        },
-        {
-            "description": "(주위에서 찾을 수 있으려나....)",
-            "buttons": [
-                {
-                    "title": "",
-                    "next": -1,
-                    "effects": [
-                        {
-                            "type": "variation",
-                            "target": "Map1/House1",
-                            "parameters": [
-                                "faceOff",
-                                "firstTalkDone"
-                            ]
-                        },
-                        {
-                            "type": "variation",
-                            "target": "Map1/Writer",
-                            "parameters": [
-                                "NeedNote"
-                            ]
-                        },
-                        {
-                            "type": "thought",
-                            "thought": "언니의 얼굴을 그려서 보여줘야겠다. 그림 그릴 수 있는 것을 찾아보자."
-                        },
-                        {
-                            "type": "noteRemove",
-                            "topic": "목표",
-                            "content": ["아무 집 문이나 두드려 보자."]
-                        },
-                        {
-                            "type": "note",
-                            "topic": "목표",
-                            "content": ["그림 그릴 수 있는 것을 찾아보자."]
-                        }
-                    ]
-                }
-            ]
+        "end": {
+            "type": "end"
         }
-    ]
+    }
 }
