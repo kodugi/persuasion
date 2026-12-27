@@ -49,7 +49,7 @@ namespace Investigation
             chief = chiefManager;
         }
 
-        public IEnumerator InitializeMap(string mapId)
+        public IEnumerator InitializeMap(string mapId, InvestigationCameraBounds cameraBounds = null)
         {
             Transform parent = interactions == null ? null : interactions.InteractablesRoot;
             if (parent == null)
@@ -193,6 +193,7 @@ namespace Investigation
             }
 
             InitializeMapPart(mapId, parent);
+            if (cameraBounds != null && player != null) cameraBounds.Initialize(player, parent);
 
             string automaticInteraction = null;
             bool dialogueOnly = false;

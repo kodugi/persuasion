@@ -84,7 +84,10 @@ namespace Investigation
 
             saveManager?.SetProgressMapId(mapId);
             progressManager.Load();
-            yield return mapBuilder.InitializeMap(mapId);
+            InvestigationCameraBounds cameraBounds = null;
+            if (cam != null && !cam.TryGetComponent(out cameraBounds))
+                cameraBounds = cam.gameObject.AddComponent<InvestigationCameraBounds>();
+            yield return mapBuilder.InitializeMap(mapId, cameraBounds);
         }
         public string getID()
         {
